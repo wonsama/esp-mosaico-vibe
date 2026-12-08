@@ -105,3 +105,26 @@ Unless the developer approves another architecture, every application must:
   [update selection](docs/mosaico-cli.md#select-an-update-method). Manual ROM entry is the last resort.
 - Never erase the whole flash merely to restore connectivity, or overwrite credentials,
   identity, Vibe Mode data or partitions without explicit user authorization.
+
+## Local host & workflow notes
+
+For fast builds and device delivery in this workspace, consult
+[local build/deploy notes](docs/kr/build-and-deploy-notes.md) before troubleshooting:
+
+- Store new Korean documentation under `docs/kr/` and index it in `docs/kr/README.md`.
+- Pinned ESP-IDF checkout lives at `/Users/wonsama/esp/esp-idf-master`
+  (`7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe`); its Python venv
+  (`/Users/wonsama/.espressif/python_env/idf6.2_py3.13_env`) has `pillow` and `numpy`
+  installed for Raylib asset packing.
+- When `HTTP_PROXY`/`HTTPS_PROXY` is present in the shell, always pass
+  `NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost` for `mosaico.py iris ...`
+  commands so localhost Gateway `/v2/health` checks do not fail with `Project Gateway exited`.
+- Install Raylib Lite Iris game bundles from inside `projects/<game>` using
+  `python ../../mosaico.py iris system-update --bundle "<abs-path-to-.irisfw>"`
+  (`--bundle` cannot be combined with `--project`, and `--project` alone fails with
+  missing `gen_bmgr_codes`).
+- On macOS Apple Clang 21, `game sim` requires `return;` on a separate line in the cached
+  `raylib_lite_renderer.c` (`-Wmisleading-indentation`); re-apply if the toolchain cache
+  under `.codex-runs/mosaico/toolchains/` is recreated.
+- `mosaico.py doctor` reports 2 USB entries per single physical ESP-Iris 0.2 board
+  (`console` + `data` CDC interfaces with the same `serial_number`).
