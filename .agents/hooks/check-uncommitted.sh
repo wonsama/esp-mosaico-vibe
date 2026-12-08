@@ -18,9 +18,12 @@ if raw_input:
     except ValueError:
         payload = {}
 
-# Only guard normal completions, and never loop more than once per turn.
+# Only guard normal idle completions, and never loop more than once per turn.
 term_reason = payload.get("terminationReason") or payload.get("termination_reason")
 if term_reason != "NO_TOOL_CALL":
+    print("{}")
+    sys.exit(0)
+if payload.get("fullyIdle") is False or payload.get("fully_idle") is False:
     print("{}")
     sys.exit(0)
 exec_num = payload.get("executionNum", payload.get("execution_num", 0)) or 0

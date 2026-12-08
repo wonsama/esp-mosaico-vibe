@@ -1,6 +1,6 @@
 # ESP-Mosaico workspace documentation
 
-[简体中文](README_CN.md)
+[简体中文](README_CN.md) | [한국어](kr/README.md)
 
 - [Device modes: Vibe Mode and ROM Download Mode](device-modes.md)
 - [Project creation and selection](project-init.md)
@@ -11,6 +11,7 @@
 - [Game creation and simulation](game-development.md)
 - [Simulator preview troubleshooting](simulator-preview.md)
 - [Workspace, dependency and 0.2 migration](workspace-migration.md)
+- [Korean guides & flow-text design index](kr/README.md)
 
 Public implementations, APIs and protocol documentation are maintained by their
 owning repositories:

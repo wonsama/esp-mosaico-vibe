@@ -11,7 +11,7 @@
 
 | 구분 | 항목 | 확정 값 |
 | :--- | :--- | :--- |
-| **단말 펌웨어** | 프로젝트 경로 | `projects/flow-text` (`mosaico.py project init flow-text` 기반) |
+| **단말 펌웨어** | 프로젝트 경로 | `projects/flow_text` (`mosaico.py project init flow_text` 기반 — CLI 규칙상 언더스코어 사용) |
 | **단말 펌웨어** | 무선 통신 | NimBLE (Android ↔ 메인 단말) + ESP-NOW (`mosaico_peer_link` / `mosaico_mesh`, SW Coexistence) |
 | **단말 펌웨어** | 렌더링 / 폰트 | 480×480 AMOLED (R60 라운드 코너 대응), **온보드 FreeType 8-bit 알파 + PSRAM 색상 셰이더 캔버스**, 128 MB NAND 영구 저장 |
 | **Android 앱** | 프로젝트 경로 | `projects/mosaico-text-android` |
