@@ -128,6 +128,29 @@ For fast builds and device delivery in this workspace, consult
   under `.codex-runs/mosaico/toolchains/` is recreated.
 - `mosaico.py doctor` reports 2 USB entries per single physical ESP-Iris 0.2 board
   (`console` + `data` CDC interfaces with the same `serial_number`).
+- `mosaico.py project init <name>` only allows ASCII letters, digits, and underscores
+  (no hyphens; e.g. use `flow_text`, not `flow-text`).
+- Pinned ESP-IDF 6.2 moved `cJSON` out of built-in components: declare
+  `espressif/cjson: "*"` in `main/idf_component.yml` and require `espressif__cjson`
+  instead of `json`.
+- When enabling both BT/NimBLE and Wi-Fi in an app, raw `idf.py build` fails on
+  bootloader size (`0x6120 > 0x6000`). Normal Mosaico apps reuse the retained Vibe Mode
+  bootloader: keep `CONFIG_APP_BUILD_BOOTLOADER=n` and build with `idf.py app` or
+  `mosaico.py iris system-update --project projects/<app>` (`system-update-bundle`).
+- When invoking FreeType 2 directly inside a GSP custom canvas draw callback, raise
+  `esp_gsp` render stack to `32768` (`esp_gsp_esp_lcd_config_t.task_stack_size` and
+  `CONFIG_ESP_GSP_RENDER_TASK_STACK_SIZE`), and when combining BLE + Wi-Fi/ESP-NOW +
+  FreeType, offload stacks/buffers to PSRAM to avoid CO5300 OLED QSPI DMA
+  `ESP_ERR_NO_MEM`: set `config.task_stack_psram = true` (provided render callbacks do
+  no Flash/NVS I/O), `CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM=y`,
+  `CONFIG_ESP_GSP_RENDER_TASK_STACK_PSRAM=y`, `CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y`,
+  `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y`, `CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=2048`,
+  `CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=65536`, and keep
+  `CONFIG_ESP_WIFI_RX_BA_WIN <= 2 * CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM` (e.g. both `6`).
+  Delete `projects/<app>/build/sdkconfig` before rebuilding whenever `sdkconfig.defaults`
+  changes, and check live logs via
+  `mosaico.py iris logs --project projects/<app> --snapshot --disable-auto-color`
+  (not `--tail`/`--duration`) to catch silent DMA/render errors that screenshots hide.
 
 ## Git automation & auto-commit workflow
 

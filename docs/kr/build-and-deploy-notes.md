@@ -63,6 +63,8 @@ python mosaico.py iris device-status --project projects/<project> --json
 
 # 2. 단말 화면 스크린샷 캡처 및 육안 확인
 python mosaico.py iris screenshot /tmp/<project>_screen.png --project projects/<project> --json
+# 3. 라이브 부팅/동작 로그 스냅샷 확인 (DMA 오류·BLE 광고 등 점검)
+python mosaico.py iris logs --project projects/<project> --snapshot --disable-auto-color
 ```
 
 > **다중 단말 연결 시:** `python mosaico.py iris list --details --json --project projects/<project>`로 대상 `device_id`를 확인한 뒤 `--device-id <DEVICE_ID>`를 추가합니다.
@@ -81,6 +83,14 @@ python mosaico.py iris screenshot /tmp/<project>_screen.png --project projects/<
 | **Raylib 게임 배포 시 `Failed to resolve component 'gen_bmgr_codes'`** | `--bundle` 없이 `mosaico.py iris system-update --project projects/<game>`을 실행하면 Iris 래퍼가 아닌 원본 게임 폴더에서 직접 빌드를 시도함 | `game build --target iris`가 생성한 `.irisfw` 경로를 `--bundle`로 전달해야 함 |
 | **`--bundle cannot be combined with --project or --skip-build`** | CLI 정책상 `--bundle`은 `--project`와 함께 쓸 수 없고, 멀티 프로젝트 워크스페이스 루트에서는 프로젝트 자동 선택도 실패함 | 반드시 **`cd projects/<game>`** 으로 이동한 뒤 `python ../../mosaico.py iris system-update --bundle "<절대경로>"` 실행 |
 | **단말 1대 연결인데 `doctor`가 `Detected 2 compatible USB device(s)` 표시** | ESP-Iris 0.2 펌웨어가 물리 보드 1대당 USB CDC 2개(`ESP-Iris 0.2 console` + `ESP-Iris 0.2 data`)를 동시에 노출하고, `doctor`는 시리얼 포트 개수를 그대로 셈 | 정상 동작 (`serial_number` 동일). 실제 `iris` 명령은 1대 단말로 묶어 처리하므로 1대 연결 시 `--device-id` 생략 가능 |
+| **`mosaico.py project init <name>` 실패 (exit 2)** | 프로젝트 이름에 하이픈(`-`) 등 허용되지 않는 문자가 포함됨 | ASCII 영문자·숫자·밑줄(`_`)만 사용 (예: `flow-text` → `flow_text`) |
+| **`Failed to resolve component 'json'` (ESP-IDF 6.2)** | 고정 ESP-IDF 6.2 체크아웃에서 내장 `json` 컴포넌트가 제거되고 ESP Component Registry의 `espressif/cjson`으로 이동함 | `main/idf_component.yml`에 `espressif/cjson: "*"` 추가 후 `CMakeLists.txt`에서 `espressif__cjson` 참조 |
+| **BT + Wi-Fi 동시 활성화 시 `idf.py build`에서 `Bootloader binary size 0x6120 bytes is too large` (`0x6000` 초과)** | 일반 Mosaico 앱은 보존된 Vibe Mode 부트로더를 재사용하는데, 일반 `idf.py build`가 부트로더까지 컴파일하려고 시도함 | `sdkconfig.defaults`에 `CONFIG_APP_BUILD_BOOTLOADER=n`을 두고, 앱 빌드는 `idf.py app` 또는 `mosaico.py iris system-update --project projects/<app>`(`system-update-bundle` 타깃) 사용 |
+| **GSP 커스텀 캔버스에서 FreeType 2 직접 호출 시 `A stack overflow in task esp_gsp`** | GSP 자체 동적 TTF 페이스가 연결되지 않으면 `esp_gsp` 렌더 태스크에 기본 12 KB 스택만 할당되지만, FreeType 2 윤곽선 래스터라이저는 16~24 KB 이상 스택을 사용함 | `esp_gsp_esp_lcd_config_t`의 `task_stack_size = 32768` / `task_stack_size_freetype = 32768` 및 `sdkconfig.defaults`의 `CONFIG_ESP_GSP_RENDER_TASK_STACK_SIZE=32768` 설정 |
+| **BLE + Wi-Fi(ESP-NOW) + FreeType 동시 실행 시 `panel_io_spi_tx_color` / `TE ticket submit failed: ESP_ERR_NO_MEM`** | `esp_gsp` 32 KB 스택·NimBLE·Wi-Fi 버퍼·`MALLOC_ALWAYSINTERNAL=16384`가 내부 SRAM을 점유해 CO5300 OLED QSPI DMA 전송용 연속 내부 RAM이 고갈됨 (스크린샷은 정상이나 실물 OLED 갱신 실패) | 렌더 콜백에서 Flash/NVS I/O를 하지 않는 전제로 `config.task_stack_psram = true`, `CONFIG_FREERTOS_TASK_CREATE_ALLOW_EXT_MEM=y`, `CONFIG_ESP_GSP_RENDER_TASK_STACK_PSRAM=y`, `CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL=y`, `CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y`, `CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=2048`, `CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=65536` 적용 후 `build/sdkconfig` 삭제·재빌드 |
+| **`WIFI_RX_BA_WIN should not be larger than double of the WIFI_STATIC_RX_BUFFER_NUM`** | 내부 RAM 절감을 위해 `CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM`만 줄이고 `WIFI_RX_BA_WIN`을 기본값으로 두어 컴파일 타임 체크에 걸림 | `CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=6`, `CONFIG_ESP_WIFI_RX_BA_WIN=6`처럼 `RX_BA_WIN <= 2 * STATIC_RX_BUFFER_NUM` 조건 유지 |
+| **NimBLE/ESP-NOW 콜백에서 잠재적 스택 오버플로 위험** | `flow_text_config_t`(~3.2 KB)나 512 B 패킷 버퍼를 NimBLE 호스트 태스크(6 KB) 등 스택 지역 변수로 선언함 | `projects/AGENTS.md` 규칙(>128 B 스택 금지)에 따라 PSRAM 힙(`heap_caps_malloc(..., MALLOC_CAP_SPIRAM)`) 또는 모듈 소유 버퍼로 이동 |
+| **`mosaico.py iris logs --tail` / `--duration` 인식 불가 오류** | `iris logs` 서브커맨드가 `--tail`/`--duration` 옵션을 지원하지 않음 | 보유 로그 즉시 조회는 `--snapshot --disable-auto-color`, 시간 제한 추적은 `--timeout <초>` 사용 |
 
 ---
 
@@ -88,6 +98,6 @@ python mosaico.py iris screenshot /tmp/<project>_screen.png --project projects/<
 
 | Device ID | MAC 주소 | 비고 |
 | :--- | :--- | :--- |
-| `4553502d4952495301001c2904d105cc` | `1c:29:04:d1:05:cc` | `my_platformer` 설치 및 검증 완료 (`2026-12-08`) |
+| `4553502d4952495301001c2904d105cc` | `1c:29:04:d1:05:cc` | `flow_text` (`v1.0.0`, BLE `Mosaico-Text-05CD`) 설치 및 실기 검증 완료 (`2026-12-09`) / 이전 `my_platformer` 검증 이력 |
 | `4553502d4952495301001c2904d121f6` | `1c:29:04:d1:21:f6` | `my_app` (모래시계) 배포 이력 |
 | `4553502d4952495301001c2904d11f88` | `1c:29:04:d1:1f:88` | `my_app` (모래시계) 배포 이력 |

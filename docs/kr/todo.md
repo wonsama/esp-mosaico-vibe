@@ -80,8 +80,8 @@
 
 ## 4. 구현 단계
 
-1. **시안 확인 (Loop 1)**: 단말(480×480 R60) & Android 앱 시각 시안 검토 및 확정
-2. **단말 코어 + 시뮬레이터 검증 (Loop 2)**: `projects/flow-text` 생성, 포터블 렌더링/스크롤/그라데이션/상태 엔진 구현 및 `gsp-sim` 시뮬레이터 검증
-3. **단말 하드웨어 기능 통합 + 실물 검증 (Loop 3)**: NimBLE GATT, NAND 폰트 저장 + FreeType 8-bit, ESP-NOW `mosaico_mesh` N대 확장, NVS 영속화, 실물 배포 및 스크린샷/로그 검증
-4. **Android 앱 구현 (`projects/mosaico-text-android`)**: Kotlin + Jetpack Compose UI, BLE 스캔/자동 재연결/GATT 프로토콜/zlib TTF 전송 및 Gradle 빌드 검증
-5. **End-to-End 연동 검증**: Android ↔ Mosaico 단말 BLE 통신, 폰트 전송/삭제, 색상/흐름/N대 확장 최종 확인
+1. [x] **시안 확인 (Loop 1)**: 단말(480×480 R60) & Android 앱 시각 시안 확정 → [설계 시안 및 프로토콜 명세](flow-text-design.md)
+2. [x] **단말 코어 + 시뮬레이터 검증 (Loop 2)**: `projects/flow_text` 생성, 포터블 FreeType 렌더링/스크롤/그라데이션/상태 엔진 구현 및 `gsp-sim` 검증 완료
+3. [x] **단말 하드웨어 기능 통합 + 실물 검증 (Loop 3)**: NimBLE GATT, NAND 폰트 저장 + FreeType 8-bit, ESP-NOW `mosaico_mesh` N대 확장, NVS 영속화, 실물 배포 및 스크린샷·로그 검증 완료 → [구현 내역 및 실기 검증 리포트](flow-text-implementation.md)
+4. [x] **Android 앱 구현 (`projects/mosaico-text-android`)**: Kotlin + Jetpack Compose UI, BLE 스캔/자동 재연결/GATT 프로토콜/zlib TTF 전송 및 디버그 APK 빌드 완료
+5. [ ] **End-to-End 수동 실기 확인**: Android 실기기에 `app-debug.apk` 설치 후 `Mosaico-Text-05CD` BLE 연결·커스텀 TTF 업로드·2대 자석 확장 확인

@@ -21,6 +21,7 @@
 - [ESP-Mosaico Fork 저장소 Git 작업 및 동기화 가이드](git-fork-workflow.md)
 - [로컬 빌드·배포 빠른 가이드 및 트러블슈팅 노트](build-and-deploy-notes.md)
 - [flow-text / Mosaico Text 설계 시안 및 프로토콜 명세](flow-text-design.md)
+- [flow-text / Mosaico Text 구현 내역 및 실기 검증 리포트](flow-text-implementation.md)
 
 ## 소유 저장소별 공개 구현·API·프로토콜 문서
 
