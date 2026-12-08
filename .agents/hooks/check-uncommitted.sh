@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+REPO_ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+INPUT="$(cat || true)"
+
+python3 - "$REPO_ROOT" "$INPUT" <<'PY'
+import json
+import subprocess
+import sys
+
+repo_root = sys.argv[1]
+raw_input = sys.argv[2].strip()
+payload = {}
+if raw_input:
+    try:
+        payload = json.loads(raw_input)
+    except ValueError:
+        payload = {}
+
+# Only guard normal completions, and never loop more than once per turn.
+if payload.get("terminationReason") != "NO_TOOL_CALL":
+    print("{}")
+    sys.exit(0)
+if payload.get("continuationActive"):
+    print("{}")
+    sys.exit(0)
+
+def git(*args: str) -> tuple[int, str]:
+    proc = subprocess.run(
+        ["git", "-C", repo_root, *args],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+        text=True,
+        check=False,
+    )
+    return proc.returncode, proc.stdout.strip()
+
+code, branch = git("symbolic-ref", "--short", "HEAD")
+if code != 0 or branch != "main":
+    print("{}")
+    sys.exit(0)
+
+code, status = git("status", "--porcelain")
+if code == 0 and status:
+    print(json.dumps({
+        "decision": "continue",
+        "reason": (
+            "루트 워크스페이스(main)에 커밋되지 않은 변경 사항이 남아 있습니다. "
+            "작업 내역을 반영한 커밋 메시지를 작성해 main에 커밋하고 origin/main에 푸시한 뒤 응답을 마무리하세요."
+        ),
+    }, ensure_ascii=False))
+    sys.exit(0)
+
+# Also check if local main has unpushed commits ahead of origin/main.
+code, ahead = git("rev-list", "--count", "origin/main..main")
+if code == 0 and ahead.isdigit() and int(ahead) > 0:
+    print(json.dumps({
+        "decision": "continue",
+        "reason": (
+            f"로컬 main에 origin/main으로 푸시되지 않은 커밋이 {ahead}개 있습니다. "
+            "git push origin main으로 푸시한 뒤 응답을 마무리하세요."
+        ),
+    }, ensure_ascii=False))
+    sys.exit(0)
+
+print("{}")
+PY

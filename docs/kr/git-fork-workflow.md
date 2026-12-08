@@ -87,7 +87,18 @@ git push --force-with-lease origin main
 
 ---
 
-## 4. 커밋 제외 대상 체크리스트
+## 4. Antigravity 자동화 훅(Hooks) 및 에이전트 규칙
+
+이 워크스페이스에는 Antigravity 라이프사이클 훅([`.agents/hooks.json`](../../.agents/hooks.json))과 [`AGENTS.md`](../../AGENTS.md) 규칙이 설정되어 있습니다.
+
+| 시점 | 구성 파일 | 동작 내용 |
+| :--- | :--- | :--- |
+| **세션 최초 기동 (`SessionStart`)** | [`.agents/hooks/sync-upstream.sh`](../../.agents/hooks/sync-upstream.sh) | `git fetch upstream` 실행 후 `main` 브랜치가 깨끗하고 새 커밋이 있으면 `git rebase upstream/main` + 서브모듈 동기화 + `origin/main` 반영 *(로컬 미커밋 변경이 있거나 충돌 시 안전하게 건너뛰고/중단하고 상태 알림)* |
+| **작업 완료 시 (에이전트 규칙 + `Stop` 훅)** | [`AGENTS.md`](../../AGENTS.md)<br>[`.agents/hooks/check-uncommitted.sh`](../../.agents/hooks/check-uncommitted.sh) | 루트 워크스페이스 파일 변경이 있는 작업을 마치면 작업 내역 기반 커밋 메시지를 생성해 `main`에 커밋하고 `origin/main`에 자동 푸시 *(읽기 전용 질문이나 변경 없는 작업은 제외; `Stop` 훅이 미커밋/미푸시 누락 방지)* |
+
+---
+
+## 5. 커밋 제외 대상 체크리스트
 
 아래 경로는 커밋하지 않도록 유지하세요([`.gitignore`](../../.gitignore) 및 `.git/info/exclude` 기준):
 

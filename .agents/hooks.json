@@ -1,0 +1,20 @@
+{
+  "upstream-sync-on-start": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./hooks/sync-upstream.sh",
+        "timeout": 45
+      }
+    ]
+  },
+  "auto-commit-push-guard": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/check-uncommitted.sh",
+        "timeout": 15
+      }
+    ]
+  }
+}

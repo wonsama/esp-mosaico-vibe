@@ -128,3 +128,26 @@ For fast builds and device delivery in this workspace, consult
   under `.codex-runs/mosaico/toolchains/` is recreated.
 - `mosaico.py doctor` reports 2 USB entries per single physical ESP-Iris 0.2 board
   (`console` + `data` CDC interfaces with the same `serial_number`).
+
+## Git automation & auto-commit workflow
+
+This workspace is managed on a single `main` branch tracking the user's fork
+(`origin` = `wonsama/esp-mosaico-vibe`, `upstream` = `esp-mosaico/esp-mosaico-vibe`):
+
+- **Session start (`upstream` sync)**: `.agents/hooks.json` runs
+  `.agents/hooks/sync-upstream.sh` on `SessionStart` to `git fetch upstream` and
+  `git rebase upstream/main` (when on clean `main`), then update submodules and sync
+  `origin/main`. If a conflict or dirty-tree skip is reported, notify the user clearly.
+- **Auto-commit & push on task completion**: Whenever a requested task creates, edits,
+  or deletes tracked/workspace files in the root repository (excluding `projects/`,
+  which holds independent Git repositories via `.git/info/exclude`), before giving the
+  final reply (unless the user explicitly asks not to commit/push):
+  1. Inspect `git status --short` and `git diff --stat` to verify no secrets, build
+     artifacts, or nested `projects/` entries are staged.
+  2. Generate a concise, descriptive Conventional Commit message (`docs:`, `feat:`,
+     `fix:`, `chore:`, etc.) summarizing the completed work and commit to `main`.
+  3. Push to `origin/main` (`git push origin main`, or `--force-with-lease` immediately
+     after a rebase) and report the commit hash and push status in the final reply.
+  4. Read-only questions or tasks with no root-repository file changes require no commit.
+  5. `.agents/hooks/check-uncommitted.sh` (`Stop` hook) acts as a safety net if
+     uncommitted changes or unpushed commits remain on `main`.
