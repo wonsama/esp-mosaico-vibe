@@ -47,44 +47,43 @@ git push -u origin main
 
 ---
 
-## 3. 브랜치 전략 및 커밋·푸시 절차
+## 3. 단일 `main` 브랜치 커밋·푸시 및 업스트림 동기화
 
-`main` 브랜치는 공식 `upstream/main`을 깨끗하게 따라가는 용도로 유지하고, 본인 커스텀 문서·설정은 **작업 브랜치**에서 관리하면 업스트림 동기화 시 충돌을 최소화할 수 있습니다.
+개인 Fork 저장소에서는 별도 작업 브랜치 없이 **`main` 브랜치 하나만 관리**하고 `origin/main`으로 푸시합니다.
 
-### A. 작업 브랜치 생성 및 최초 커밋·푸시
+### A. 일반 작업 커밋·푸시
 
 ```fish
-# 1) 현재 변경 사항을 전용 작업 브랜치로 분리
-git checkout -b custom/kr-docs
+# 1) 현재 변경 확인 (projects/는 .git/info/exclude로 자동 제외)
+git status
 
-# 2) 목적별로 나누어 커밋
+# 2) 목적별로 나누어 스테이징 & 커밋
 git add docs/kr/ docs/README.md
-git commit -m "docs(kr): add Korean documentation, hardware specs, submodules and workflow guides"
+git commit -m "docs(kr): update Korean documentation"
 
-git add AGENTS.md
-git commit -m "chore: add local build and deploy workflow notes to AGENTS.md"
-
-# 3) 본인 Fork(origin)로 푸시
-git push -u origin custom/kr-docs
+# 3) 본인 Fork(origin/main)로 푸시
+git push origin main
 ```
 
-### B. 공식 저장소(`upstream`) 최신 업데이트 반영
+### B. 공식 저장소(`upstream/main`) 최신 업데이트 반영
+
+공식 저장소에 새 커밋이 올라왔을 때, 내 커스텀 커밋을 최신 `upstream/main` 위로 깔끔하게 재배치(`rebase`)해 동기화합니다:
 
 ```fish
-# 1) 공식 최신 변경 가져오기 및 main 동기화
+# 1) 공식 최신 변경 가져오기
 git fetch upstream
-git checkout main
-git merge --ff-only upstream/main
-git push origin main
 
-# 2) 고정된 서브모듈 커밋 동기화
+# 2) 내 main 커밋을 최신 upstream/main 위로 재배치
+git rebase upstream/main
+
+# 3) 고정된 서브모듈 커밋 동기화
 git submodule update --init --recursive
 
-# 3) 내 작업 브랜치를 최신 main 위로 재배치
-git checkout custom/kr-docs
-git rebase main
-git push --force-with-lease origin custom/kr-docs
+# 4) 본인 Fork(origin/main) 반영 (rebase 후에는 --force-with-lease 사용)
+git push --force-with-lease origin main
 ```
+
+> **충돌이 발생하면:** 충돌 파일을 수정한 뒤 `git add <파일>` → `git rebase --continue`를 실행합니다. (`rebase` 대신 병합 이력을 남기고 싶다면 `git merge upstream/main` 후 일반 `git push origin main`을 사용해도 됩니다.)
 
 ---
 
