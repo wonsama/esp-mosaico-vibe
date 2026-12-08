@@ -19,10 +19,12 @@ if raw_input:
         payload = {}
 
 # Only guard normal completions, and never loop more than once per turn.
-if payload.get("terminationReason") != "NO_TOOL_CALL":
+term_reason = payload.get("terminationReason") or payload.get("termination_reason")
+if term_reason != "NO_TOOL_CALL":
     print("{}")
     sys.exit(0)
-if payload.get("continuationActive"):
+exec_num = payload.get("executionNum", payload.get("execution_num", 0)) or 0
+if payload.get("continuationActive") or payload.get("continuation_active") or int(exec_num) > 0:
     print("{}")
     sys.exit(0)
 
