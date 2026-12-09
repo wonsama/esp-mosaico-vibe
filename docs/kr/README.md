@@ -36,6 +36,8 @@
   - [설계 명세 (확정본)](projects/flow_text/spec.md)
   - [설계 시안 및 프로토콜 명세](projects/flow_text/design.md)
   - [구현 내역 및 실기 검증 리포트](projects/flow_text/implementation.md)
+- **`anidot`**
+  - [구현 가능성 검토 및 설계 초안](projects/anidot/feasibility-and-design.md)
 
 ## 소유 저장소별 공개 구현·API·프로토콜 문서
 
