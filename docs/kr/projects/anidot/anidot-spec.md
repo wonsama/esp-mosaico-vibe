@@ -1,6 +1,6 @@
 # `anidot` Scene JSON Specification (v1)
 
-[한국어 문서 인덱스](../../README.md) | [구현 가능성 및 설계](feasibility-and-design.md) | [브라우저 프리뷰](anidot-preview.html) | [JSON Schema](anidot.schema.json)
+[한국어 문서 인덱스](../../README.md) | [퀵스타트 가이드](quickstart.md) | [구현 가능성 및 설계](feasibility-and-design.md) | [브라우저 프리뷰](anidot-preview.html) | [JSON Schema](anidot.schema.json)
 
 > 이 문서는 **LLM 프롬프트 주입**, **JSON 검증기(`tools/validate_anidot.py`)**, **HTML5 프리뷰([anidot-preview.html](anidot-preview.html))**, 그리고 향후 **ESP-Mosaico C 엔진(`anidot_engine.c`)**이 공유하는 `anidot` Scene JSON **단일 기준 명세(Single Source of Truth)**입니다.
 

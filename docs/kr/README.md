@@ -37,6 +37,7 @@
   - [설계 시안 및 프로토콜 명세](projects/flow_text/design.md)
   - [구현 내역 및 실기 검증 리포트](projects/flow_text/implementation.md)
 - **`anidot`**
+  - [커맨드 퀵스타트 가이드 (`quickstart.md`)](projects/anidot/quickstart.md)
   - [Scene JSON 공식 명세 (`anidot-spec.md`)](projects/anidot/anidot-spec.md)
   - [구현 가능성 검토 및 설계 초안](projects/anidot/feasibility-and-design.md)
   - [HTML5 Canvas 프리뷰 플레이그라운드 (`anidot-preview.html`)](projects/anidot/anidot-preview.html)
