@@ -1,0 +1,468 @@
+{
+  "schema_version": 1,
+  "id": "hachiware_walk_48",
+  "name": "하치와레 산책 (48x48)",
+  "canvas": {
+    "width": 48,
+    "height": 48,
+    "fps": 8,
+    "theme": "color_matrix",
+    "dot_shape": "square",
+    "gap": 1,
+    "full_bleed": true,
+    "bg_color": "#D8F1FF",
+    "off_dot_color": "#CBE8FA"
+  },
+  "palette": {
+    "K": "#18181B",
+    "W": "#FFFFFF",
+    "B": "#75A8C7",
+    "C": "#9AD8F8",
+    "P": "#F6C2CE",
+    "S": "#D6DEE6",
+    "G": "#8DD67E",
+    "D": "#5FAF56",
+    "R": "#F3E1B9",
+    "E": "#DEC493",
+    "Y": "#FFE066",
+    "L": "#A7D3EC"
+  },
+  "clock": {
+    "enabled": true,
+    "position": "1h",
+    "size": "sm",
+    "background": "translucent",
+    "frame": "style_1",
+    "format": "24h",
+    "time_format": "HH:mm",
+    "show_weekday": true,
+    "weekday_lang": "ko",
+    "show_date": true,
+    "date_format": "MM/DD",
+    "blink_colon": true
+  },
+  "objects": [
+    {
+      "id": "cloud",
+      "type": "sprite",
+      "size": [
+        24,
+        7
+      ],
+      "frames": [
+        [
+          "....WWW.................",
+          "..WWWWWWW........WW.....",
+          ".WWWWWWWWW.....WWWWWW...",
+          ".LLLLLLLLL....WWWWWWWW..",
+          "..............LLLLLLLL..",
+          "........................",
+          "........................"
+        ]
+      ]
+    },
+    {
+      "id": "ground",
+      "type": "sprite",
+      "size": [
+        16,
+        11
+      ],
+      "frames": [
+        [
+          "..GGGG....GGGG..",
+          "GGGGGGGGGGGGGGGG",
+          "GGGDGGGGGGGDGGGG",
+          "GGYGGGGGWWGGGGGG",
+          "GGGGGGGGGGGGGGGG",
+          "RRRRRRRRRRRRRRRR",
+          "RRRERRRRRRRRERRR",
+          "RRRRRRRRRERRRRRR",
+          "RERRRRRRRRRRRRRR",
+          "RRRRRERRRRRRERRR",
+          "EEEEEEEEEEEEEEEE"
+        ]
+      ]
+    },
+    {
+      "id": "shadow",
+      "type": "sprite",
+      "size": [
+        20,
+        3
+      ],
+      "frames": [
+        [
+          "....LLLLLLLLLLLL....",
+          "..LLLLLLLLLLLLLLLL..",
+          "....LLLLLLLLLLLL...."
+        ],
+        [
+          ".....LLLLLLLLLL.....",
+          "...LLLLLLLLLLLLLL...",
+          ".....LLLLLLLLLL....."
+        ]
+      ]
+    },
+    {
+      "id": "hachiware",
+      "type": "sprite",
+      "size": [
+        37,
+        38
+      ],
+      "frames": [
+        [
+          ".....................................",
+          "..........KK.............KK..........",
+          ".........KBBK...........KBBK.........",
+          "........KBBBBK.........KBBBBK........",
+          "........KBBBBBKK.....KKBBBBBK........",
+          ".......KBBBBBBBBKKKKKBBBBBBBBK.......",
+          ".......KBBBBBBBBBBBBBBBBBBBBBK.......",
+          "......KBBBBBBBBBBBBBBBBBBBBBBBK......",
+          "......KBBBBBBBBBBBBBBBBBBBBBBBK......",
+          ".......KBBBBBKKKKKKKKKKKBBBBBK.......",
+          ".......KBBKKKWWWWWWWWWWWKKKBBK.......",
+          "......KWKKWWWKKWWWWWWWKKWWWKKWK......",
+          ".....KWWWWWWWWWWWWWWWWWWWWWWWWWK.....",
+          ".....KWWWWWWWKKWWWWWWWKKWWWWWWWK.....",
+          ".....KWWWWWWKWKKWWWWWKWKKWWWWWWK.....",
+          ".....KWWWWWWKKKKWWWWWKKKKWWWWWWK.....",
+          ".....KWWWWWWWKKWWWWWWWKKWWWWWWWK.....",
+          ".....KWWPKPKWWWWWWKWWWWWWWKPKWWK.....",
+          "......KPKPKPWWWWKWKWKWWWWKPKPPK......",
+          "......KWPPPWWWWWWKWKWWWWWWPPPWK......",
+          ".......KWWWWWWWWWWWWWWWWWWWWWK.......",
+          "........KWWWWWWWWWKWWWWWWWWWK........",
+          "......KKKKWWWWWWWWWWWWWWWWWK.........",
+          ".....KWWWKKKWWWWWWWWWWWWWWK..........",
+          "....KWWWWWSSKKKKWWWWWWWWWWWKKKK......",
+          "....KWWWWWKKSSSSKKKKWWWWWWWKWWWK.....",
+          ".....KKWWKWWKKKKSSSSKKKKWWKKKKWK.....",
+          ".......KKKWWWWWWKKKKSSSSKKCCCCKK.....",
+          ".........KWWWWWWWWWWKKKKSKCCCCK......",
+          ".........KWWWWWWWWWWWWWWKKBBBBK......",
+          "..........KWWWWWWWWWWWWWWWKKKK.......",
+          "...........KWWWWWWWWWWWWWWWK.........",
+          "...........KWWWWWWWWWWWWWWWWK........",
+          "..........KWWWWWWWWWWKKWWWWK.........",
+          "..........KWWWWWKKKKK..KKKK..........",
+          "..........KWWWWWK....................",
+          "...........KWWWK.....................",
+          "............KKK......................"
+        ],
+        [
+          "..........KK.............KK..........",
+          ".........KBBK...........KBBK.........",
+          "........KBBBBK.........KBBBBK........",
+          "........KBBBBBKK.....KKBBBBBK........",
+          ".......KBBBBBBBBKKKKKBBBBBBBBK.......",
+          ".......KBBBBBBBBBBBBBBBBBBBBBK.......",
+          "......KBBBBBBBBBBBBBBBBBBBBBBBK......",
+          "......KBBBBBBBBBBBBBBBBBBBBBBBK......",
+          ".......KBBBBBKKKKKKKKKKKBBBBBK.......",
+          ".......KBBKKKWWWWWWWWWWWKKKBBK.......",
+          "......KWKKWWWKKWWWWWWWKKWWWKKWK......",
+          ".....KWWWWWWWWWWWWWWWWWWWWWWWWWK.....",
+          ".....KWWWWWWWKKWWWWWWWKKWWWWWWWK.....",
+          ".....KWWWWWWKWKKWWWWWKWKKWWWWWWK.....",
+          ".....KWWWWWWKKKKWWWWWKKKKWWWWWWK.....",
+          ".....KWWWWWWWKKWWWWWWWKKWWWWWWWK.....",
+          ".....KWWPKPKWWWWWWKWWWWWWWKPKWWK.....",
+          "......KPKPKPWWWWKWKWKWWWWKPKPPK......",
+          "......KWPPPWWWWWWKWKWWWWWWPPPWK......",
+          ".......KWWWWWWWWWWWWWWWWWWWWWK.......",
+          "........KWWWWWWWWWKWWWWWWWWWK........",
+          ".........KWWWWWWWWWWWWWWWWWK.........",
+          ".......KK.KKWWWWWWWWWWWWWWK.KK.......",
+          "......KWWKSSKKKKWWWWWWWWWWWKWWK......",
+          ".....KWWWWKKSSSSKKKKWWWWWWWWWWWK.....",
+          ".....KWWWWWWKKKKSSSSKKKKWKKKKWWK.....",
+          "......KKKKWWWWWWKKKKSSSSKCCCCKK......",
+          ".........KWWWWWWWWWWKKKKKCCCCK.......",
+          ".........KWWWWWWWWWWWWWWKBBBBK.......",
+          "..........KWWWWWWWWWWWWWWKKKK........",
+          "...........KWWWWWWWWWWWWWK...........",
+          "............KWWWWWWWWWWWK............",
+          ".............KWWWWWWWWWK.............",
+          ".............KWWWWKKWWWK.............",
+          ".............KWWWWKKWWWK.............",
+          ".............KWWWWK.KKK..............",
+          "..............KWWK...................",
+          "...............KK...................."
+        ],
+        [
+          ".....................................",
+          "..........KK.............KK..........",
+          ".........KBBK...........KBBK.........",
+          "........KBBBBK.........KBBBBK........",
+          "........KBBBBBKK.....KKBBBBBK........",
+          ".......KBBBBBBBBKKKKKBBBBBBBBK.......",
+          ".......KBBBBBBBBBBBBBBBBBBBBBK.......",
+          "......KBBBBBBBBBBBBBBBBBBBBBBBK......",
+          "......KBBBBBBBBBBBBBBBBBBBBBBBK......",
+          ".......KBBBBBKKKKKKKKKKKBBBBBK.......",
+          ".......KBBKKKWWWWWWWWWWWKKKBBK.......",
+          "......KWKKWWWKKWWWWWWWKKWWWKKWK......",
+          ".....KWWWWWWWWWWWWWWWWWWWWWWWWWK.....",
+          ".....KWWWWWWWKKWWWWWWWKKWWWWWWWK.....",
+          ".....KWWWWWWKWKKWWWWWKWKKWWWWWWK.....",
+          ".....KWWWWWWKKKKWWWWWKKKKWWWWWWK.....",
+          ".....KWWWWWWWKKWWWWWWWKKWWWWWWWK.....",
+          ".....KWWPKPKWWWWWWKWWWWWWWKPKWWK.....",
+          "......KPKPKPWWWWKWKWKWWWWKPKPPK......",
+          "......KWPPPWWWWWWKWKWWWWWWPPPWK......",
+          ".......KWWWWWWWWWWWWWWWWWWWWWK.......",
+          "........KWWWWWWWWWKWWWWWWWWWK........",
+          ".........KWWWWWWWWWWWWWWWWWKKKK......",
+          "..........KKWWWWWWWWWWWWWWKKWWWK.....",
+          ".......KKKSSKKKWWWWWWWWWWWWWWWWWK....",
+          "......KWWWKKSSSKKKKWWWWWWWWWWWWWK....",
+          ".....KWWWWWWKKKSSSSKKKKWKKKKKKKK.....",
+          ".....KWWWWWWWWWKKKKSSSSKCCCCK........",
+          "......KKKKWWWWWWWWWKKKKKCCCCK........",
+          ".........KWWWWWWWWWWWWWKBBBBK........",
+          "..........KWWWWWWWWWWWWWKKKK.........",
+          ".........KWWWWWWWWWWWWWWWK...........",
+          "........KWWWWWWWWWWWWWWWWK...........",
+          ".........KWWWWKKWWWWWWWWWWK..........",
+          "..........KKKK..KKKKKWWWWWK..........",
+          "....................KWWWWWK..........",
+          ".....................KWWWK...........",
+          "......................KKK............"
+        ],
+        [
+          "..........KK.............KK..........",
+          ".........KBBK...........KBBK.........",
+          "........KBBBBK.........KBBBBK........",
+          "........KBBBBBKK.....KKBBBBBK........",
+          ".......KBBBBBBBBKKKKKBBBBBBBBK.......",
+          ".......KBBBBBBBBBBBBBBBBBBBBBK.......",
+          "......KBBBBBBBBBBBBBBBBBBBBBBBK......",
+          "......KBBBBBBBBBBBBBBBBBBBBBBBK......",
+          ".......KBBBBBKKKKKKKKKKKBBBBBK.......",
+          ".......KBBKKKWWWWWWWWWWWKKKBBK.......",
+          "......KWKKWWWKKWWWWWWWKKWWWKKWK......",
+          ".....KWWWWWWWWWWWWWWWWWWWWWWWWWK.....",
+          ".....KWWWWWWWKKWWWWWWWKKWWWWWWWK.....",
+          ".....KWWWWWWKWKKWWWWWKWKKWWWWWWK.....",
+          ".....KWWWWWWKKKKWWWWWKKKKWWWWWWK.....",
+          ".....KWWWWWWWKKWWWWWWWKKWWWWWWWK.....",
+          ".....KWWPKPKWWWWWWKWWWWWWWKPKWWK.....",
+          "......KPKPKPWWWWKWKWKWWWWKPKPPK......",
+          "......KWPPPWWWWWWKWKWWWWWWPPPWK......",
+          ".......KWWWWWWWWWWWWWWWWWWWWWK.......",
+          "........KWWWWWWWWWKWWWWWWWWWK........",
+          ".........KWWWWWWWWWWWWWWWWWK.........",
+          ".......KK.KKWWWWWWWWWWWWWWK.KK.......",
+          "......KWWKSSKKKKWWWWWWWWWWWKWWK......",
+          ".....KWWWWKKSSSSKKKKWWWWWWWWWWWK.....",
+          ".....KWWWWWWKKKKSSSSKKKKWKKKKWWK.....",
+          "......KKKKWWWWWWKKKKSSSSKCCCCKK......",
+          ".........KWWWWWWWWWWKKKKKCCCCK.......",
+          ".........KWWWWWWWWWWWWWWKBBBBK.......",
+          "..........KWWWWWWWWWWWWWWKKKK........",
+          "...........KWWWWWWWWWWWWWK...........",
+          "............KWWWWWWWWWWWK............",
+          ".............KWWWWWWWWWK.............",
+          ".............KWWWKKWWWWK.............",
+          ".............KWWWKKWWWWK.............",
+          "..............KKK.KWWWWK.............",
+          "...................KWWK..............",
+          "....................KK..............."
+        ]
+      ]
+    },
+    {
+      "id": "spark",
+      "type": "sprite",
+      "size": [
+        5,
+        5
+      ],
+      "frames": [
+        [
+          "..Y..",
+          ".YYY.",
+          "YYWYY",
+          ".YYY.",
+          "..Y.."
+        ],
+        [
+          ".....",
+          "..Y..",
+          ".YWY.",
+          "..Y..",
+          "....."
+        ]
+      ]
+    }
+  ],
+  "actors": [
+    {
+      "id": "cloud_1",
+      "object_id": "cloud",
+      "x": 0,
+      "y": 3,
+      "z": 1,
+      "behaviors": [
+        {
+          "type": "move",
+          "dx": -1,
+          "dy": 0,
+          "step_frames": 4,
+          "range": 48,
+          "mode": "wrap"
+        }
+      ]
+    },
+    {
+      "id": "cloud_2",
+      "object_id": "cloud",
+      "x": 24,
+      "y": 3,
+      "z": 1,
+      "behaviors": [
+        {
+          "type": "move",
+          "dx": -1,
+          "dy": 0,
+          "step_frames": 4,
+          "range": 48,
+          "mode": "wrap"
+        }
+      ]
+    },
+    {
+      "id": "ground_0",
+      "object_id": "ground",
+      "x": 0,
+      "y": 37,
+      "z": 2,
+      "behaviors": [
+        {
+          "type": "move",
+          "dx": -1,
+          "dy": 0,
+          "step_frames": 1,
+          "range": 48,
+          "mode": "wrap"
+        }
+      ]
+    },
+    {
+      "id": "ground_1",
+      "object_id": "ground",
+      "x": 16,
+      "y": 37,
+      "z": 2,
+      "behaviors": [
+        {
+          "type": "move",
+          "dx": -1,
+          "dy": 0,
+          "step_frames": 1,
+          "range": 48,
+          "mode": "wrap"
+        }
+      ]
+    },
+    {
+      "id": "ground_2",
+      "object_id": "ground",
+      "x": 32,
+      "y": 37,
+      "z": 2,
+      "behaviors": [
+        {
+          "type": "move",
+          "dx": -1,
+          "dy": 0,
+          "step_frames": 1,
+          "range": 48,
+          "mode": "wrap"
+        }
+      ]
+    },
+    {
+      "id": "walk_shadow",
+      "object_id": "shadow",
+      "x": 14,
+      "y": 42,
+      "z": 4,
+      "behaviors": [
+        {
+          "type": "frame_cycle",
+          "interval_frames": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "hachiware_hero",
+      "object_id": "hachiware",
+      "x": 5,
+      "y": 7,
+      "z": 6,
+      "behaviors": [
+        {
+          "type": "frame_cycle",
+          "interval_frames": 1,
+          "loop": true
+        }
+      ]
+    },
+    {
+      "id": "spark_left",
+      "object_id": "spark",
+      "x": 2,
+      "y": 14,
+      "z": 8,
+      "behaviors": [
+        {
+          "type": "frame_cycle",
+          "interval_frames": 2,
+          "loop": true
+        },
+        {
+          "type": "bounce",
+          "axis": "y",
+          "amplitude": 1,
+          "period_frames": 8
+        },
+        {
+          "type": "blink",
+          "on_frames": 5,
+          "off_frames": 3
+        }
+      ]
+    },
+    {
+      "id": "spark_right",
+      "object_id": "spark",
+      "x": 41,
+      "y": 21,
+      "z": 8,
+      "behaviors": [
+        {
+          "type": "frame_cycle",
+          "interval_frames": 2,
+          "loop": true
+        },
+        {
+          "type": "bounce",
+          "axis": "y",
+          "amplitude": 1,
+          "period_frames": 8,
+          "phase_frames": 4
+        },
+        {
+          "type": "blink",
+          "on_frames": 4,
+          "off_frames": 4
+        }
+      ]
+    }
+  ]
+}
