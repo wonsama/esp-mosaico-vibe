@@ -2,7 +2,7 @@
 
 [한국어 문서 인덱스](../README.md) | [전체 문서 인덱스](../../README.md) | [스킬 원본 인덱스](../../../.agents/skills/README.md)
 
-이 워크스페이스에서는 AI 에이전트가 작업 목적에 맞는 규칙과 절차를 정확히 따를 수 있도록 **9개의 워크스페이스 공용 스킬**(`.agents/skills/`)을 제공하고 있습니다.  
+이 워크스페이스에서는 AI 에이전트가 작업 목적에 맞는 규칙과 절차를 정확히 따를 수 있도록 **10개의 워크스페이스 공용 스킬**(`.agents/skills/`)을 제공하고 있습니다.  
 각 스킬은 독립적으로 동작하며, 하나의 작업에서 여러 스킬을 조합해 사용할 수 있습니다.
 
 ---
@@ -20,6 +20,7 @@
 | **단말 운영** | [`mosaico-device-operations`](../../../.agents/skills/mosaico-device-operations/SKILL.md) | 실물 단말 진단, 설치/업데이트, 복구 | 연결된 보드 상태/로그/스크린샷 확인, 앱 설치(`system-update`/`app-update`), `recover` 복구 시 |
 | **작업 자동화** | [`todo`](../../../.agents/skills/todo/SKILL.md) | `docs/kr/todo.md` 검토 → 승인 후 실행 → 초기화·자동 푸시 | `docs/kr/todo.md`에 작성된 작업 지시 내역을 검토·보완한 뒤 수행하고 완료 시 `todo.md` 초기화 및 `main` 커밋·푸시할 때 |
 | **Git 배포** | [`push`](../../../.agents/skills/push/SKILL.md) | 미커밋 변경 검토 → 커밋 메시지 자동 생성 → `origin` 푸시 | 작업 중 쌓인 미커밋 파일에 대해 요약 커밋 메시지를 생성하고 `origin`으로 커밋·푸시할 때 (`/push`) |
+| **에셋 생성** | [`anidot-gen`](../../../.agents/skills/anidot-gen/SKILL.md) | `anidot-spec.md` 준수 도트 애니메이션 JSON 생성·검증 | 장면 프롬프트·참조 이미지로 `anidot` Scene JSON(방식 A 직접 / 방식 B+A 하이브리드)을 생성할 때 (`/anidot-gen`) |
 
 > **참고 (서브모듈 내 배포 스킬):** 워크스페이스 루트 `.agents/skills/` 외에 `esp-mosaico-utils` 서브모듈 안에 Mosaico Ideas 플랫폼 업로드용 [`mosaico-ideas-upload`](../../../submodule/esp-mosaico-utils/mosaico-tools/skills/mosaico-ideas-upload/SKILL.md) 스킬도 포함되어 있습니다. (아래 [4절](#4-참고-서브모듈-내-추가-스킬) 참고)
 
@@ -181,6 +182,17 @@
   1. **상태 점검**: 현재 브랜치, `git status --short`, `git diff`, 미푸시 커밋 수를 확인합니다. (변경과 미푸시 커밋이 모두 없으면 즉시 안내 후 종료)
   2. **안전성 확인**: 시크릿(`.env`/인증 키), 빌드 산출물, `/projects/` 독립 저장소 등 제외 대상이 포함되지 않았는지 검증합니다.
   3. **커밋 및 푸시**: 변경 내용을 요약한 Conventional Commit 메시지를 생성해 커밋한 뒤 `git push origin <branch>`로 푸시하고 커밋 해시·결과를 보고합니다.
+
+---
+
+### 3.10 `anidot-gen` — `anidot-spec.md` 기반 도트 애니메이션 JSON 생성
+- **경로**: [`.agents/skills/anidot-gen/SKILL.md`](../../../.agents/skills/anidot-gen/SKILL.md)
+- **언제 사용하나요?**
+  - 장면 프롬프트 및 선택적 참조 이미지를 바탕으로 [`anidot-spec.md`](../projects/anidot/anidot-spec.md)를 준수하는 `anidot` Scene JSON v1을 생성·검증할 때
+- **핵심 절차**:
+  1. **모드 선택**: `16×16`~`24×24` 또는 순수 텍스트 프롬프트는 **방식 A(직접 생성)**, 참조 이미지가 포함된 `32×32`~`48×48` 씬은 **방식 B+A(이미지 도트 양자화 추출 + LLM 배경·동작·시계 조립)**를 자동 선택(명시 지정 가능).
+  2. **도구 연동**: `docs/kr/projects/anidot/tools/`의 `image_to_sprite.py`, `anidot_gen.py`(Gemini `gemini-4-hydrogen` Structured Output), `validate_anidot.py`를 통해 규격 및 `32 KB` 상한을 자동 검증·보정합니다.
+  3. **즉시 프리뷰**: 생성된 `.json`은 [`anidot-preview.html`](../projects/anidot/anidot-preview.html)에 드래그&드롭해 바로 확인할 수 있습니다.
 
 ---
 

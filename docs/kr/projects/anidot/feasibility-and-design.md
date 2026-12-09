@@ -2,9 +2,9 @@
 
 [한국어 문서 인덱스](../../README.md) | [전체 문서 인덱스](../../../README.md) | [하드웨어 스펙](../../workspace/hardware-and-modules.md)
 
-> **문서 상태:** Draft v0.2 (HTML5 Canvas 플레이그라운드 프로토타입 구현 완료 · 1차 스펙 확정)  
+> **문서 상태:** Draft v0.3 (`anidot-spec.md` 단일 기준 명세 + JSON Schema + 방식 A / 방식 B+A 생성·검증 툴체인 구축 완료)  
 > **대상 앱:** `projects/anidot` (`ESP-Mosaico` / `esp32s31`)  
-> **브라우저 검증 도구:** [anidot-preview.html](anidot-preview.html) *(단일 HTML, `file://` 직접 실행 가능)*
+> **관련 산출물:** [anidot-spec.md](anidot-spec.md) | [anidot.schema.json](anidot.schema.json) | [anidot-preview.html](anidot-preview.html) | `tools/` (`validate_anidot.py`, `image_to_sprite.py`, `anidot_gen.py`)
 
 ---
 
@@ -29,7 +29,7 @@
 | **디스플레이·렌더링 성능** | **매우 적합** | `ESP32-S31`(320 MHz) + `16 MB PSRAM` + `480×480` RGB565 QSPI AMOLED(`CO5300`). `16×16`~`32×32` 논리 도트 그리드를 정수 배율로 확대해 30~60 fps 렌더링 시 CPU·내부 RAM 부하가 극히 낮음 |
 | **포터블 C 엔진 + JSON 파싱** | **매우 적합** | ESP-IDF 6.2 + `espressif/cjson` 조합으로 단말 내 JSON 파싱 검증 완료. 렌더링·애니메이션 엔진(`anidot_engine.c`)을 포터블 C로 작성하면 PC 시뮬레이터(`gsp-sim`)와 실물 단말이 100% 동일한 동작을 공유 |
 | **스토리지 및 프리셋 확장** | **적합** | 1단계는 펌웨어 내장 JSON 프리셋으로 경량 구현, 2단계에서 `128 MB SPI NAND` 영구 저장 및 BLE/Wi-Fi/USB 외부 JSON 주입으로 자연스럽게 확장 가능 |
-| **`gemini-api` 자동 생성** | **매우 적합** | Gemini API의 **Structured Output(`response_schema` JSON Schema 강제)**을 활용하면 구문 오류 없는 `anidot` JSON을 안정적으로 생성 가능 |
+| **`gemini-api` 자동 생성** | **구축 완료** | [anidot-spec.md](anidot-spec.md) + [anidot.schema.json](anidot.schema.json) + `tools/anidot_gen.py`(`gemini-4-hydrogen` Structured Output + 자가 보정 루프) 및 `tools/image_to_sprite.py`(방식 B+A 하이브리드) 구현 완료 |
 | **전력·메모리 안정성** | **우수** | 프로토타입 단계에서는 FreeType 및 상시 Wi-Fi/BLE 없이 순수 GSP 캔버스만으로 동작 가능해 내부 DMA SRAM 여유가 넉넉하고 저배터리 브라운아웃 리스크가 낮음 |
 
 ---
@@ -250,4 +250,4 @@ flowchart LR
 | **JSON 주입 방식** | 1단계 펌웨어 내장(컴파일 포함) vs 2단계 BLE/Wi-Fi/웹/USB 동적 주입 시점 | 미정 |
 | **시계 오버레이 (`clock` JSON)** | 5방향(`1h/5h/7h/11h/center`), 3크기(`sm/md/lg`), 3배경(`opaque/translucent/transparent`), 4프레임(`none/style_1~3`), `12h/24h` + `time_format`, `blink_colon`, `en/ko` 요일, 날짜 | **1차 스펙 확정 및 Canvas 구현 완료** |
 | **센서·부가 기능** | `BMI270` 흔들기 리액션, 햅틱/사운드 포함 여부 | 미정 |
-| **`gemini-api` 사용 형태** | 로컬 Python CLI(`tools/anidot_gen.py`) vs 로컬 웹 프리뷰 UI | 미정 |
+| **`gemini-api` 사용 형태** | `tools/anidot_gen.py`(방식 A `direct` / 방식 B+A `hybrid` / `auto`) + `.agents/skills/anidot-gen/SKILL.md` 공용 워크플로우 | **1차 구축 완료** |
