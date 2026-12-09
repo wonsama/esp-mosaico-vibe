@@ -190,8 +190,8 @@
 - **언제 사용하나요?**
   - 장면 프롬프트 및 선택적 참조 이미지를 바탕으로 [`anidot-spec.md`](../projects/anidot/anidot-spec.md)를 준수하는 `anidot` Scene JSON v1을 생성·검증할 때
 - **핵심 절차**:
-  1. **모드 선택**: `16×16`~`24×24` 또는 순수 텍스트 프롬프트는 **방식 A(직접 생성)**, 참조 이미지가 포함된 `32×32`~`48×48` 씬은 **방식 B+A(이미지 도트 양자화 추출 + LLM 배경·동작·시계 조립)**를 자동 선택(명시 지정 가능).
-  2. **도구 연동**: `docs/kr/projects/anidot/tools/`의 `image_to_sprite.py`, `anidot_gen.py`(Gemini `gemini-4-hydrogen` Structured Output), `validate_anidot.py`를 통해 규격 및 `32 KB` 상한을 자동 검증·보정합니다.
+  1. **모드 선택**: `16×16`~`24×24` 또는 순수 텍스트 프롬프트는 **방식 A(직접 생성)**, 참조 이미지·YouTube 링크·로컬 영상이 포함된 `32×32`~`48×48` 씬은 **방식 B+A(구간 프레임 추출 + 도트 양자화 + LLM 배경·동작·시계 조립)**를 자동 선택(명시 지정 가능).
+  2. **도구 연동**: `docs/kr/projects/anidot/tools/`의 `video_to_frames.py`(`yt-dlp`+`ffmpeg`), `image_to_sprite.py`, `anidot_gen.py`(Gemini `gemini-4-hydrogen` Structured Output + 네이티브 YouTube 폴백), `validate_anidot.py`를 통해 규격 및 `32 KB` 상한을 자동 검증·보정합니다.
   3. **즉시 프리뷰**: 생성된 `.json`은 [`anidot-preview.html`](../projects/anidot/anidot-preview.html)에 드래그&드롭해 바로 확인할 수 있습니다.
 
 ---

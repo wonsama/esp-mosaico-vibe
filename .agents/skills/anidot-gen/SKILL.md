@@ -24,11 +24,14 @@ automatically or per user option.
 - Preview Playground: `docs/kr/projects/anidot/anidot-preview.html`
 - Tools directory: `docs/kr/projects/anidot/tools/`
   - `validate_anidot.py` — deterministic validator + safe `--auto-fix`
+  - `video_to_frames.py` — extracts N evenly spaced PNG keyframes from a YouTube
+    URL (`yt-dlp` + `ffmpeg`) or local video file (`--start`, `--end`,
+    `--frames`, `--center-crop`, `--crop`)
   - `image_to_sprite.py` — Mode B foreground isolation + palette quantizer
     *(run with `/Users/wonsama/.espressif/python_env/idf6.2_py3.13_env/bin/python`
     or any Python environment with `pillow` and `numpy`)*
   - `anidot_gen.py` — standalone Gemini API (`gemini-4-hydrogen`) CLI supporting
-    `--mode auto|direct|hybrid`
+    `--image`, `--youtube`, `--video`, and `--mode auto|direct|hybrid`
 
 ## Step 1: Load spec and select generation mode
 
@@ -37,7 +40,8 @@ automatically or per user option.
    - **Mode A (`direct`)**: Use for **`16×16` ~ `24×24`** grids OR **text-only**
      prompts without reference images.
    - **Mode B+A (`hybrid`)**: Use for **`32×32` ~ `48×48`** scenes that include
-     **1 or more reference images**.
+     **1 or more reference images, a YouTube link (`--youtube`), or a local
+     video clip (`--video`)**.
 
 ## Step 2A: Mode A (Direct generation)
 
@@ -51,10 +55,19 @@ automatically or per user option.
   - Keep backgrounds tiled (`16×H` or `24×H` + `move` with `mode: "wrap"`).
   - Include `clock` if requested (or preserve sensible R60-safe default).
 
-## Step 2B: Mode B+A (Hybrid image extraction + scene assembly)
+## Step 2B: Mode B+A (Hybrid image/video extraction + scene assembly)
 
-When reference image(s) are provided for a `32×32`~`48×48` scene:
+When reference image(s), a YouTube link, or a local video clip are provided for
+a `32×32`~`48×48` scene:
 
+0. **(If YouTube URL or local video)** Extract N keyframes into a temp directory:
+   ```sh
+   python3 docs/kr/projects/anidot/tools/video_to_frames.py \
+     --youtube "<youtube_url>" --start 11 --end 13.5 --frames 4 \
+     --center-crop --out-dir /tmp/anidot_frames
+   ```
+   *(Pass `--video <clip.mp4>` for local files, or `--crop x,y,w,h` for a custom
+   region. Clean up `/tmp/anidot_frames` after finishing.)*
 1. **Extract pixel-exact hero sprite(s) (Mode B)**:
    ```sh
    /Users/wonsama/.espressif/python_env/idf6.2_py3.13_env/bin/python \
@@ -63,6 +76,9 @@ When reference image(s) are provided for a `32×32`~`48×48` scene:
      --id hero --max-size 34x34 --max-colors 10 --bg-mode auto \
      --out /tmp/anidot_hero_fragment.json --ascii
    ```
+   - For full-scene close-up cuts (where background + character fill the whole
+     `48×48` frame), use `--size 48x48 --max-colors 14 --bg-mode none --no-crop`
+     (or `--full-frame` in `anidot_gen.py`).
    - Inspect the `--ascii` output and extracted `palette` to verify key character
      traits (ears, face, outline, colors) are preserved cleanly. Adjust
      `--bg-tolerance`, `--bg-mode corner|alpha|none`, `--size`, or `--max-colors`
@@ -78,7 +94,8 @@ When reference image(s) are provided for a `32×32`~`48×48` scene:
      ```sh
      /Users/wonsama/.espressif/python_env/idf6.2_py3.13_env/bin/python \
        docs/kr/projects/anidot/tools/anidot_gen.py \
-       --mode hybrid --grid 48x48 --image <ref_image> \
+       --mode hybrid --grid 48x48 --youtube "<youtube_url>" \
+       --start 11 --end 13.5 --frames 4 \
        --prompt "<scene prompt>" --out <output.json> --ascii
      ```
 

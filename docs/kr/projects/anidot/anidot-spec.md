@@ -133,10 +133,10 @@
 
 | 입력 조건 | 권장 모드 | 동작 방식 |
 | :--- | :--- | :--- |
-| **`16×16` ~ `24×24`** 또는 **참조 이미지 없는 순수 텍스트 프롬프트** | **방식 A (`direct`)** | LLM(Gemini Structured Output)이 `anidot-spec.md`와 `anidot.schema.json`을 참조해 전체 Scene JSON을 직접 생성 |
-| **`48×48` (또는 `32×32+`) + 참조 이미지 포함** | **방식 B+A (`hybrid`)** | **1단계(방식 B)**: `tools/image_to_sprite.py`가 참조 이미지에서 전경 크롭·배경 투명화·최대 10~12색 양자화로 픽셀 정확한 메인 캐릭터 `sprite` 추출<br>**2단계(방식 A)**: 추출된 `sprite` 메타데이터·팔레트와 참조 이미지를 LLM에 전달해 배경 타일·보조 이펙트·`actors`/`behaviors`/`clock`을 조립하고 최종 병합 |
+| **`16×16` ~ `24×24`** 또는 **순수 텍스트 / YouTube 링크 직접 분석** | **방식 A (`direct`)** | LLM(Gemini Structured Output)이 `anidot-spec.md`와 `anidot.schema.json`을 참조해 전체 Scene JSON을 직접 생성 *(공개 YouTube URL은 `start_offset`/`end_offset` 네이티브 클리핑 지원)* |
+| **`48×48` (또는 `32×32+`) + 참조 이미지 / YouTube 링크 / 로컬 영상** | **방식 B+A (`hybrid`)** | **0단계(영상 입력 시)**: `tools/video_to_frames.py`(`yt-dlp` + `ffmpeg`)가 지정 구간(`--start`~`--end`)에서 N장 키프레임 PNG 추출 + 중앙/지정 크롭<br>**1단계(방식 B)**: `tools/image_to_sprite.py`가 전경 크롭·배경 투명화(또는 `--full-frame`)·최대 10~14색 양자화로 픽셀 정확한 멀티프레임 `sprite` 추출<br>**2단계(방식 A)**: 추출된 `sprite` 메타데이터·팔레트와 참조 프레임을 LLM에 전달해 배경 타일·이펙트·`actors`/`behaviors`/`clock`을 조립하고 최종 병합 *(YouTube 다운로드 불가 시 `--mode auto`에서 네이티브 방식 A로 자동 폴백)* |
 
-> CLI(`tools/anidot_gen.py`)는 `--mode auto`가 기본이며, 사용자가 `--mode direct` 또는 `--mode hybrid`로 언제든 명시 선택할 수 있습니다.
+> CLI(`tools/anidot_gen.py`)는 `--mode auto`가 기본이며, `--image`, `--youtube`, `--video` 입력과 `--mode direct` / `--mode hybrid` 옵션을 모두 지원합니다.
 
 ---
 
