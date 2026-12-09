@@ -62,6 +62,13 @@ checks; remote recommendations do not override this repository's workflows.
   `python mosaico.py project init <name>` with utils' Hello World template.
   For games, follow the [game guide](docs/game-development.md) and use
   `python mosaico.py game create <name> --template ...`.
+- **Per-app project documentation (`docs/kr/projects/<app_name>/`)**: Whenever a
+  new application or game is created under `projects/<app_name>/`, automatically
+  create `docs/kr/projects/<app_name>/` and record key project artifacts there
+  (design/specification, UI/visual design decisions, implementation notes, and
+  important action items / milestones), and index them in `docs/kr/README.md`.
+  Keep `docs/kr/projects/<app_name>/` updated automatically as major design
+  changes or action items are completed.
 - For device UI, prefer GSP and load [mosaico-ui](.agents/skills/mosaico-ui/SKILL.md);
   for GSP also load [gsp-sim](.agents/skills/gsp-sim/SKILL.md).
 - For games, prefer Raylib Lite Engine and load
@@ -111,7 +118,7 @@ Unless the developer approves another architecture, every application must:
 For fast builds and device delivery in this workspace, consult
 [local build/deploy notes](docs/kr/build-and-deploy-notes.md) before troubleshooting:
 
-- Store new Korean documentation under `docs/kr/` and index it in `docs/kr/README.md`.
+- Store new Korean documentation under `docs/kr/` (and per-app documentation under `docs/kr/projects/<app_name>/`) and index it in `docs/kr/README.md`.
 - Pinned ESP-IDF checkout lives at `/Users/wonsama/esp/esp-idf-master`
   (`7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe`); its Python venv
   (`/Users/wonsama/.espressif/python_env/idf6.2_py3.13_env`) has `pillow` and `numpy`

@@ -2,7 +2,7 @@
 
 [한국어 문서 인덱스](README.md) | [전체 문서 인덱스](../README.md) | [설계 시안 및 프로토콜 명세](flow-text-design.md) | [빌드·배포 트러블슈팅 노트](build-and-deploy-notes.md)
 
-이 문서는 [요구사항 초안(todo)](todo.md)과 [설계 시안 및 프로토콜 명세](flow-text-design.md)를 바탕으로 구현한 ESP-Mosaico 전광판 펌웨어(`projects/flow_text`)와 Android 컨트롤러 앱(`projects/mosaico-text-android`)의 구현 구조, 검증 증거, 트러블슈팅 기록을 정리합니다.
+이 문서는 [확정 설계 명세](projects/flow_text/spec.md)와 [설계 시안 및 프로토콜 명세](flow-text-design.md)를 바탕으로 구현한 ESP-Mosaico 전광판 펌웨어(`projects/flow_text`)와 Android 컨트롤러 앱(`projects/mosaico-text-android`)의 구현 구조, 검증 증거, 트러블슈팅 기록을 정리합니다.
 
 ---
 
