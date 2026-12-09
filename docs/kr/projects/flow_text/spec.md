@@ -1,6 +1,6 @@
 # flow-text / Mosaico Text 설계 명세 (확정본)
 
-[한국어 문서 인덱스](../../README.md) | [설계 시안 및 프로토콜 명세](../../flow-text-design.md) | [구현 내역 및 실기 검증 리포트](../../flow-text-implementation.md)
+[한국어 문서 인덱스](../../README.md) | [설계 시안 및 프로토콜 명세](design.md) | [구현 내역 및 실기 검증 리포트](implementation.md)
 
 ## 1. 개요
 
@@ -82,8 +82,8 @@
 
 ## 4. 구현 단계
 
-1. [x] **시안 확인 (Loop 1)**: 단말(480×480 R60) & Android 앱 시각 시안 확정 → [설계 시안 및 프로토콜 명세](../../flow-text-design.md)
+1. [x] **시안 확인 (Loop 1)**: 단말(480×480 R60) & Android 앱 시각 시안 확정 → [설계 시안 및 프로토콜 명세](design.md)
 2. [x] **단말 코어 + 시뮬레이터 검증 (Loop 2)**: `projects/flow_text` 생성, 포터블 FreeType 렌더링/스크롤/그라데이션/상태 엔진 구현 및 `gsp-sim` 검증 완료
-3. [x] **단말 하드웨어 기능 통합 + 실물 검증 (Loop 3)**: NimBLE GATT, NAND 폰트 저장 + FreeType 8-bit, ESP-NOW `mosaico_mesh` N대 확장, NVS 영속화, 실물 배포 및 스크린샷·로그 검증 완료 → [구현 내역 및 실기 검증 리포트](../../flow-text-implementation.md)
+3. [x] **단말 하드웨어 기능 통합 + 실물 검증 (Loop 3)**: NimBLE GATT, NAND 폰트 저장 + FreeType 8-bit, ESP-NOW `mosaico_mesh` N대 확장, NVS 영속화, 실물 배포 및 스크린샷·로그 검증 완료 → [구현 내역 및 실기 검증 리포트](implementation.md)
 4. [x] **Android 앱 구현 (`projects/mosaico-text-android`)**: Kotlin + Jetpack Compose UI, BLE 스캔/자동 재연결/GATT 프로토콜/zlib TTF 전송 및 디버그 APK 빌드 완료
 5. [x] **실기 배포 및 3대 멀티스크린 확인**: Android 실기기(`SM_F971N`) `app-debug.apk` 설치 및 3대 Mosaico 단말(`05cc`, `21f6`, `1f88`) `FTM3` 배포·멀티스크린 검증 완료

@@ -1,6 +1,6 @@
 # flow-text / Mosaico Text 설계 시안 및 프로토콜 명세
 
-[한국어 문서 인덱스](README.md) | [전체 문서 인덱스](../README.md) | [확정 설계 명세](projects/flow_text/spec.md) | [구현 내역 및 실기 검증 리포트](flow-text-implementation.md)
+[한국어 문서 인덱스](../../README.md) | [전체 문서 인덱스](../../../README.md) | [확정 설계 명세](spec.md) | [구현 내역 및 실기 검증 리포트](implementation.md)
 
 이 문서는 ESP-Mosaico 단말 앱(`projects/flow_text`)과 Android 앱(`projects/mosaico-text-android`, `dev.wonsama.mosaicotext`)의 확정 UI 시안, BLE GATT 프로토콜, ESP-NOW N대 확장 동기화 구조 및 단계별 구현 계획을 기록합니다.
 

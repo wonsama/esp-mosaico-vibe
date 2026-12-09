@@ -20,14 +20,15 @@
 - [ESP-Mosaico 서브모듈 및 공식 저장소 구성 가이드](submodules.md)
 - [ESP-Mosaico Fork 저장소 Git 작업 및 동기화 가이드](git-fork-workflow.md)
 - [로컬 빌드·배포 빠른 가이드 및 트러블슈팅 노트](build-and-deploy-notes.md)
-- [flow-text / Mosaico Text 설계 시안 및 프로토콜 명세](flow-text-design.md)
-- [flow-text / Mosaico Text 구현 내역 및 실기 검증 리포트](flow-text-implementation.md)
 
 ## 프로젝트별 작업 문서 (`docs/kr/projects/<app_name>/`)
 
 신규 앱/게임을 생성하면 `docs/kr/projects/<app_name>/` 폴더를 자동 생성하고 설계·디자인·주요 액션 아이템을 기록합니다.
 
-- `flow_text`: [설계 명세 (확정본)](projects/flow_text/spec.md)
+- **`flow_text`**
+  - [설계 명세 (확정본)](projects/flow_text/spec.md)
+  - [설계 시안 및 프로토콜 명세](projects/flow_text/design.md)
+  - [구현 내역 및 실기 검증 리포트](projects/flow_text/implementation.md)
 
 ## 소유 저장소별 공개 구현·API·프로토콜 문서
 
