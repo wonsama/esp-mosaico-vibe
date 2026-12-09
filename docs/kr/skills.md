@@ -2,7 +2,7 @@
 
 [한국어 문서 인덱스](README.md) | [전체 문서 인덱스](../README.md) | [스킬 원본 인덱스](../../.agents/skills/README.md)
 
-이 워크스페이스에서는 AI 에이전트가 작업 목적에 맞는 규칙과 절차를 정확히 따를 수 있도록 **7개의 워크스페이스 공용 스킬**(`.agents/skills/`)을 제공하고 있습니다.  
+이 워크스페이스에서는 AI 에이전트가 작업 목적에 맞는 규칙과 절차를 정확히 따를 수 있도록 **8개의 워크스페이스 공용 스킬**(`.agents/skills/`)을 제공하고 있습니다.  
 각 스킬은 독립적으로 동작하며, 하나의 작업에서 여러 스킬을 조합해 사용할 수 있습니다.
 
 ---
@@ -18,6 +18,7 @@
 | **게임 개발** | [`mosaico-game-development`](../../.agents/skills/mosaico-game-development/SKILL.md) | Raylib Lite Engine 기반 게임 개발·검증 | Mosaico용 게임 생성, 호스트 시뮬레이터 테스트, Iris 펌웨어 패키징 시 |
 | **전력 최적화** | [`mosaico-power`](../../.agents/skills/mosaico-power/SKILL.md) | 전력 모드(DFS, Sleep) 및 전류 최적화 | 소비전력 절감, DFS, Light/Deep Sleep, OLED 대기, 터치 웨이크업 설정 시 |
 | **단말 운영** | [`mosaico-device-operations`](../../.agents/skills/mosaico-device-operations/SKILL.md) | 실물 단말 진단, 설치/업데이트, 복구 | 연결된 보드 상태/로그/스크린샷 확인, 앱 설치(`system-update`/`app-update`), `recover` 복구 시 |
+| **작업 자동화** | [`todo`](../../.agents/skills/todo/SKILL.md) | `docs/kr/todo.md` 검토 → 승인 후 실행 → 초기화·자동 푸시 | `docs/kr/todo.md`에 작성된 작업 지시 내역을 검토·보완한 뒤 수행하고 완료 시 `todo.md` 초기화 및 `main` 커밋·푸시할 때 |
 
 > **참고 (서브모듈 내 배포 스킬):** 워크스페이스 루트 `.agents/skills/` 외에 `esp-mosaico-utils` 서브모듈 안에 Mosaico Ideas 플랫폼 업로드용 [`mosaico-ideas-upload`](../../submodule/esp-mosaico-utils/mosaico-tools/skills/mosaico-ideas-upload/SKILL.md) 스킬도 포함되어 있습니다. (아래 [4절](#4-참고-서브모듈-내-추가-스킬) 참고)
 
@@ -156,6 +157,18 @@
     - 파티션 테이블이 완전히 동일한 코드만 수정 → `python mosaico.py iris app-update --project projects/<app>`
     - 빈 보드 또는 Normal / Vibe Mode 모두 응답 없을 때 → `python mosaico.py recover`
   - **완료 판정(Acceptance)**: 단순 업로드 성공이 아니라, 동일한 `Device ID` 유지 + 재부팅 후 새 `Boot ID` 확인 + 정상 펌웨어(`normal`) 및 `healthy` 상태·실제 동작 증거(스크린샷/로그)로 검증합니다.
+
+---
+
+### 3.8 `todo` — `docs/kr/todo.md` 기반 검토·실행·초기화 자동화
+- **경로**: [`.agents/skills/todo/SKILL.md`](../../.agents/skills/todo/SKILL.md)
+- **언제 사용하나요?**
+  - [`docs/kr/todo.md`](todo.md)에 적어 둔 작업 지시 내역을 에이전트에게 검토받고 승인 후 일괄 수행할 때
+- **핵심 절차**:
+  1. **파일/내용 점검**: `docs/kr/todo.md`가 없거나 비어 있으면(공백/`# TODO` 헤더/주석만 존재) 즉시 중단하고 생성 또는 내용 입력 안내를 출력합니다.
+  2. **사전 검토 및 피드백 게이트**: 바로 작업에 착수하지 않고 요청 요약, 개선·추가 제안, 리스크, 실행·검증 계획을 정리해 사용자 피드백 및 승인을 먼저 받습니다.
+  3. **실행 및 검증**: 피드백을 반영해 작업을 수행하고 빌드·테스트·실기 확인 등으로 결과를 검증합니다. (실패·중단 시 `todo.md`를 초기화하거나 커밋하지 않습니다.)
+  4. **초기화 및 자동 커밋·푸시**: 작업이 정상 완료되면 `docs/kr/todo.md`를 빈 템플릿 상태로 초기화하고, 수행 내역을 요약한 커밋 메시지로 `main` 브랜치에 자동 커밋 및 `origin/main` 푸시합니다.
 
 ---
 

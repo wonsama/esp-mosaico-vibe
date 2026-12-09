@@ -19,3 +19,4 @@ Developer-facing guides start at the [documentation index](../../docs/README.md)
 | [`gsp-sim`](gsp-sim/SKILL.md) | Preview GSP apps on PC with sim_bridge by default (esp-gsp 1.5.1). |
 | [`mosaico-power`](mosaico-power/SKILL.md) | Adapt and measure device power: DFS, display transfers, OLED colors/brightness, light sleep and wake behavior. |
 | [`mosaico-game-development`](mosaico-game-development/SKILL.md) | Prefer Raylib Lite Engine for games; validate visuals and gameplay in the simulator before device validation. |
+| [`todo`](todo/SKILL.md) | Read `docs/kr/todo.md`, review and propose improvements before executing, reset `todo.md` on success, and auto-commit/push to `main`. |
