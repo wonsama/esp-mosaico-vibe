@@ -3,8 +3,24 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>anidot Preview (480 × 480)</title>
+  <title>anidot Preview Playground (480 × 480 · R60)</title>
   <style>
+    :root {
+      --bg-app: #0d1016;
+      --bg-panel: rgba(18, 22, 31, 0.94);
+      --bg-control: #1a2130;
+      --bg-control-hover: #242e42;
+      --border: #2a3448;
+      --text: #e5ecf6;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.16);
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --err: #f87171;
+      --panel-width: 390px;
+    }
+
     * {
       box-sizing: border-box;
     }
@@ -16,7 +32,10 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background-color: #111318;
+      background-color: var(--bg-app);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-size: 13px;
     }
 
     #preview-canvas {
@@ -24,28 +43,3392 @@
       width: 100vw;
       height: 100vh;
     }
+
+    /* 접이식 사이드 패널 */
+    .panel-toggle {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 30;
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg-panel);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .panel-toggle:hover {
+      background: var(--bg-control-hover);
+      border-color: var(--accent);
+    }
+
+    .side-panel {
+      position: fixed;
+      top: 0;
+      right: 0;
+      z-index: 20;
+      width: var(--panel-width);
+      max-width: calc(100vw - 24px);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border-left: 1px solid var(--border);
+      backdrop-filter: blur(12px);
+      transform: translateX(0);
+      transition: transform 0.2s ease;
+    }
+
+    .side-panel.collapsed {
+      transform: translateX(100%);
+    }
+
+    .panel-header {
+      padding: 14px 16px 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 98px;
+    }
+
+    .panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .panel-subtitle {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(42, 52, 72, 0.7);
+    }
+
+    .section:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+      flex: 1;
+      min-height: 240px;
+    }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .row-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    select,
+    button,
+    input[type="text"],
+    input[type="range"] {
+      font-family: inherit;
+    }
+
+    select,
+    .btn,
+    input[type="text"] {
+      height: 30px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-control);
+      color: var(--text);
+      font-size: 12px;
+    }
+
+    select,
+    .btn {
+      cursor: pointer;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      outline: none;
+    }
+
+    input[type="text"]:focus {
+      border-color: var(--accent);
+    }
+
+    select:hover,
+    .btn:hover {
+      background: var(--bg-control-hover);
+      border-color: #415170;
+    }
+
+    .btn.primary {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #bae6fd;
+      font-weight: 600;
+    }
+
+    .btn.primary:hover {
+      background: rgba(56, 189, 248, 0.28);
+    }
+
+    .btn.small {
+      height: 26px;
+      padding: 0 8px;
+      font-size: 11px;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-control);
+      color: var(--text);
+      font-size: 11px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-chip input {
+      margin: 0;
+      accent-color: var(--accent);
+    }
+
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .stat-card {
+      background: rgba(13, 16, 22, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 8px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+    }
+
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    #json-editor {
+      flex: 1;
+      width: 100%;
+      min-height: 190px;
+      resize: none;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #090c11;
+      color: #dbeafe;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      tab-size: 2;
+      outline: none;
+    }
+
+    #json-editor:focus {
+      border-color: var(--accent);
+    }
+
+    .status-box {
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: rgba(13, 16, 22, 0.8);
+      font-size: 11px;
+      line-height: 1.45;
+      max-height: 92px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    .status-box.ok {
+      border-color: rgba(74, 222, 128, 0.45);
+      color: var(--ok);
+    }
+
+    .status-box.warn {
+      border-color: rgba(251, 191, 36, 0.45);
+      color: var(--warn);
+    }
+
+    .status-box.err {
+      border-color: rgba(248, 113, 113, 0.55);
+      color: var(--err);
+    }
+
+    .drop-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      background: rgba(13, 16, 22, 0.84);
+      border: 3px dashed var(--accent);
+      color: #e0f2fe;
+      font-size: 18px;
+      font-weight: 700;
+      pointer-events: none;
+    }
+
+    .drop-overlay.active {
+      display: flex;
+    }
+
+    .shortcuts-hint {
+      position: fixed;
+      left: 14px;
+      bottom: 12px;
+      z-index: 10;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(18, 22, 31, 0.78);
+      border: 1px solid rgba(42, 52, 72, 0.7);
+      border-radius: 6px;
+      padding: 6px 10px;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+
+    .kbd {
+      display: inline-block;
+      padding: 1px 5px;
+      margin: 0 2px;
+      border-radius: 4px;
+      background: #1f2937;
+      border: 1px solid #374151;
+      color: #e5e7eb;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+    }
   </style>
 </head>
 <body>
   <canvas id="preview-canvas"></canvas>
 
+  <div class="shortcuts-hint">
+    <span class="kbd">Space</span> 재생/일시정지
+    <span class="kbd">←</span>/<span class="kbd">→</span> 1프레임 스텝
+    <span class="kbd">R</span> 리셋
+    <span class="kbd">P</span> 패널 토글
+    · <strong>.json</strong> 드래그&amp;드롭 지원
+  </div>
+
+  <div id="drop-overlay" class="drop-overlay">
+    anidot .json 파일을 놓으면 즉시 검증 후 재생합니다
+  </div>
+
+  <button id="btn-toggle-panel" class="panel-toggle" type="button">패널 접기</button>
+
+  <aside id="side-panel" class="side-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">anidot Playground</div>
+        <div class="panel-subtitle">Stage 1 논리 그리드 → Stage 2 480×480 R60 투영</div>
+      </div>
+    </div>
+
+    <div class="panel-body">
+      <!-- 프리셋 및 재생 -->
+      <section class="section">
+        <div class="section-title">
+          <span>프리셋 &amp; 재생 제어</span>
+          <span id="badge-tick" class="mono">tick 0</span>
+        </div>
+
+        <div class="row">
+          <select id="select-preset" style="flex: 1;"></select>
+          <button id="btn-open-file" class="btn" type="button" title="로컬 JSON 열기">열기</button>
+          <button id="btn-save-file" class="btn" type="button" title="현재 JSON 다운로드">저장</button>
+          <input id="file-input" type="file" accept=".json,application/json" hidden />
+        </div>
+
+        <div class="row">
+          <button id="btn-play" class="btn primary" type="button" style="flex: 1;">일시정지</button>
+          <button id="btn-step-back" class="btn" type="button" title="이전 프레임">-1</button>
+          <button id="btn-step-fwd" class="btn" type="button" title="다음 프레임">+1</button>
+          <button id="btn-reset" class="btn" type="button" title="tick 0으로 초기화">리셋</button>
+        </div>
+
+        <div class="slider-row">
+          <span>FPS</span>
+          <input id="slider-fps" type="range" min="1" max="30" value="12" />
+          <span id="label-fps" class="mono" style="min-width: 58px; text-align: right;">12 (JSON)</span>
+        </div>
+
+        <div class="telemetry">
+          <div class="stat-card">
+            <div class="stat-label">그리드</div>
+            <div id="stat-grid" class="stat-value">16×16</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">셀 / 도트</div>
+            <div id="stat-cell" class="stat-value">22 / 18px</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">JSON 크기</div>
+            <div id="stat-size" class="stat-value">0 B</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 디스플레이 시뮬레이션 옵션 -->
+      <section class="section">
+        <div class="section-title"><span>디스플레이 &amp; 스타일 오버라이드</span></div>
+
+        <div class="row-grid-2">
+          <label class="field">
+            테마
+            <select id="select-theme">
+              <option value="json">JSON 기본값</option>
+              <option value="color_matrix">Color Matrix (풀컬러)</option>
+              <option value="lcd_classic">LCD Classic (올리브)</option>
+              <option value="lcd_ice">LCD Classic (아이스블루)</option>
+              <option value="oled_neon">OLED Neon (#000)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            도트 모양
+            <select id="select-dot-shape">
+              <option value="json">JSON 기본값</option>
+              <option value="square">square</option>
+              <option value="round">round</option>
+              <option value="lcd_segment">lcd_segment</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row">
+          <label class="toggle-chip">
+            <input id="chk-r60-mask" type="checkbox" checked />
+            R60 마스크
+          </label>
+          <label class="toggle-chip">
+            <input id="chk-safe-guide" type="checkbox" checked />
+            안전 영역 가이드
+          </label>
+          <label class="toggle-chip">
+            <input id="chk-full-bleed" type="checkbox" />
+            Full 480 채움
+          </label>
+          <label class="toggle-chip">
+            <input id="chk-pixel-exact" type="checkbox" />
+            단말 정확(No Glow)
+          </label>
+        </div>
+      </section>
+
+      <!-- 시계 오버레이 (JSON clock 양방향 연동) -->
+      <section class="section">
+        <div class="section-title">
+          <span>시계 오버레이 (JSON `clock` 연동)</span>
+          <label class="toggle-chip" style="padding: 2px 7px;">
+            <input id="chk-clock-enabled" type="checkbox" />
+            표시
+          </label>
+        </div>
+
+        <div class="row-grid-2">
+          <label class="field">
+            위치 (5종)
+            <select id="select-clock-pos">
+              <option value="1h">1시 방향 (1h)</option>
+              <option value="5h">5시 방향 (5h)</option>
+              <option value="7h">7시 방향 (7h)</option>
+              <option value="11h">11시 방향 (11h)</option>
+              <option value="center">중앙 (center)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            크기 (3종)
+            <select id="select-clock-size">
+              <option value="sm">소 (sm)</option>
+              <option value="md">중 (md)</option>
+              <option value="lg">대 (lg)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            배경 (3종)
+            <select id="select-clock-bg">
+              <option value="opaque">불투명 (opaque)</option>
+              <option value="translucent">반투명 (translucent)</option>
+              <option value="transparent">투명 (transparent)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            프레임 (4종)
+            <select id="select-clock-frame">
+              <option value="none">없음 (none)</option>
+              <option value="style_1">STYLE 1 (G-Shock)</option>
+              <option value="style_2">STYLE 2 (Pixel)</option>
+              <option value="style_3">STYLE 3 (HUD)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            표현 (12h / 24h)
+            <select id="select-clock-format">
+              <option value="24h">24시간제 (24h)</option>
+              <option value="12h">12시간제 (12h)</option>
+            </select>
+          </label>
+
+          <label class="field">
+            요일 언어
+            <select id="select-clock-lang">
+              <option value="en">English (WED)</option>
+              <option value="ko">한국어 (수)</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="row-grid-2">
+          <label class="field">
+            시간 포맷 (`HH/hh/mm/ss/A`)
+            <input id="input-clock-time-fmt" type="text" value="HH:mm" placeholder="HH:mm:ss / A hh:mm" />
+          </label>
+          <label class="field">
+            날짜 포맷 (`YYYY/MM/DD`)
+            <input id="input-clock-date-fmt" type="text" value="MM/DD" placeholder="MM/DD / YYYY.MM.DD" />
+          </label>
+        </div>
+
+        <div class="row">
+          <button class="btn small clock-fmt-chip" type="button" data-fmt="HH:mm" data-mode="24h">HH:mm</button>
+          <button class="btn small clock-fmt-chip" type="button" data-fmt="HH:mm:ss" data-mode="24h">HH:mm:ss</button>
+          <button class="btn small clock-fmt-chip" type="button" data-fmt="A hh:mm" data-mode="12h">A hh:mm</button>
+          <button class="btn small clock-fmt-chip" type="button" data-fmt="A hh:mm:ss" data-mode="12h">A hh:mm:ss</button>
+        </div>
+
+        <div class="row">
+          <label class="toggle-chip">
+            <input id="chk-clock-blink" type="checkbox" checked />
+            콜론(:) 점멸
+          </label>
+          <label class="toggle-chip">
+            <input id="chk-clock-date" type="checkbox" checked />
+            날짜 포함
+          </label>
+          <label class="toggle-chip">
+            <input id="chk-clock-weekday" type="checkbox" checked />
+            요일 포함
+          </label>
+        </div>
+      </section>
+
+      <!-- JSON 편집기 & 스키마 검증 -->
+      <section class="section">
+        <div class="section-title">
+          <span>Scene JSON (v1 · sprite + 4 behaviors)</span>
+          <div class="row">
+            <button id="btn-format-json" class="btn small" type="button">정렬</button>
+            <button id="btn-apply-json" class="btn small primary" type="button">적용</button>
+          </div>
+        </div>
+
+        <textarea id="json-editor" spellcheck="false"></textarea>
+        <div id="status-box" class="status-box ok">유효한 anidot JSON입니다.</div>
+      </section>
+    </div>
+  </aside>
+
   <script>
-    const canvas = document.getElementById("preview-canvas");
-    const ctx = canvas.getContext("2d");
+    // =========================================================================
+    // 1. 단말 안전 리소스 상한 (feasibility-and-design.md 4.3절과 동일)
+    // =========================================================================
+    const MCU_LIMITS = {
+      MAX_GRID_W: 48,
+      MAX_GRID_H: 48,
+      MAX_PALETTE: 16,
+      MAX_OBJECTS: 16,
+      MAX_FRAMES_PER_OBJECT: 16,
+      MAX_ACTORS: 32,
+      MAX_BEHAVIORS_PER_ACTOR: 6,
+      MAX_JSON_BYTES: 32 * 1024,
+    };
 
-    const BOX_WIDTH = 480;
-    const BOX_HEIGHT = 480;
+    const SUPPORTED_BEHAVIORS = new Set([
+      "frame_cycle",
+      "move",
+      "bounce",
+      "blink",
+    ]);
 
-    function getBoxRect(viewWidth, viewHeight) {
+    const CLOCK_ENUMS = {
+      positions: new Set(["1h", "5h", "7h", "11h", "center"]),
+      sizes: new Set(["sm", "md", "lg"]),
+      backgrounds: new Set(["opaque", "translucent", "transparent"]),
+      frames: new Set(["none", "style_1", "style_2", "style_3"]),
+      formats: new Set(["12h", "24h"]),
+      weekdayLangs: new Set(["en", "ko"]),
+    };
+
+    const DEFAULT_CLOCK = {
+      enabled: false,
+      position: "1h",
+      size: "sm",
+      background: "translucent",
+      frame: "style_1",
+      format: "24h",
+      time_format: "HH:mm",
+      show_weekday: true,
+      weekday_lang: "en",
+      show_date: true,
+      date_format: "MM/DD",
+      blink_colon: true,
+    };
+
+    function normalizeClockConfig(raw) {
+      if (!raw || typeof raw !== "object") {
+        return { ...DEFAULT_CLOCK };
+      }
+      const fmt = CLOCK_ENUMS.formats.has(raw.format) ? raw.format : DEFAULT_CLOCK.format;
+      const defaultTimeFmt = fmt === "12h" ? "A hh:mm" : "HH:mm";
       return {
-        x: Math.floor((viewWidth - BOX_WIDTH) / 2),
-        y: Math.floor((viewHeight - BOX_HEIGHT) / 2),
-        width: BOX_WIDTH,
-        height: BOX_HEIGHT,
+        enabled: Boolean(raw.enabled),
+        position: CLOCK_ENUMS.positions.has(raw.position) ? raw.position : DEFAULT_CLOCK.position,
+        size: CLOCK_ENUMS.sizes.has(raw.size) ? raw.size : DEFAULT_CLOCK.size,
+        background: CLOCK_ENUMS.backgrounds.has(raw.background) ? raw.background : DEFAULT_CLOCK.background,
+        frame: CLOCK_ENUMS.frames.has(raw.frame) ? raw.frame : DEFAULT_CLOCK.frame,
+        format: fmt,
+        time_format: typeof raw.time_format === "string" && raw.time_format.trim()
+          ? raw.time_format
+          : defaultTimeFmt,
+        show_weekday: raw.show_weekday === undefined ? DEFAULT_CLOCK.show_weekday : Boolean(raw.show_weekday),
+        weekday_lang: CLOCK_ENUMS.weekdayLangs.has(raw.weekday_lang)
+          ? raw.weekday_lang
+          : DEFAULT_CLOCK.weekday_lang,
+        show_date: raw.show_date === undefined ? DEFAULT_CLOCK.show_date : Boolean(raw.show_date),
+        date_format: typeof raw.date_format === "string" && raw.date_format.trim()
+          ? raw.date_format
+          : DEFAULT_CLOCK.date_format,
+        blink_colon: raw.blink_colon === undefined ? DEFAULT_CLOCK.blink_colon : Boolean(raw.blink_colon),
+        bg_color: typeof raw.bg_color === "string" ? raw.bg_color : null,
+        text_color: typeof raw.text_color === "string" ? raw.text_color : null,
+        accent_color: typeof raw.accent_color === "string" ? raw.accent_color : null,
       };
     }
 
-    function render() {
+    const THEME_PRESETS = {
+      color_matrix: {
+        bg_color: "#87CEEB",
+        off_dot_color: "#7EC5E3",
+        bezel_color: "#5EA7C6",
+        shadow: false,
+        glow: false,
+      },
+      lcd_classic: {
+        bg_color: "#9BBC0F",
+        off_dot_color: "#8BAC0F",
+        bezel_color: "#76940B",
+        shadow: true,
+        glow: false,
+      },
+      lcd_ice: {
+        bg_color: "#B9D7D9",
+        off_dot_color: "#A5C4C7",
+        bezel_color: "#8BAEB2",
+        shadow: true,
+        glow: false,
+      },
+      oled_neon: {
+        bg_color: "#000000",
+        off_dot_color: "#111622",
+        bezel_color: "#1B2230",
+        shadow: false,
+        glow: true,
+      },
+    };
+
+    // =========================================================================
+    // 2. 내장 프리셋 (1차 스펙: sprite + frame_cycle / move / bounce / blink)
+    // =========================================================================
+    const BUILTIN_PRESETS = [
+      {
+        label: "1. Jumping Cat (16×16 · LCD Classic)",
+        scene: {
+          schema_version: 1,
+          id: "cat_jump_01",
+          name: "Jumping Cat",
+          canvas: {
+            width: 16,
+            height: 16,
+            fps: 12,
+            theme: "lcd_classic",
+            dot_shape: "square",
+            gap: 3,
+            bg_color: "#9BBC0F",
+            off_dot_color: "#8BAC0F",
+          },
+          palette: {
+            "1": "#0F380F",
+            "2": "#306230",
+            "3": "#D92662",
+          },
+          clock: {
+            enabled: true,
+            position: "1h",
+            size: "sm",
+            background: "translucent",
+            frame: "style_1",
+            format: "24h",
+            time_format: "HH:mm",
+            show_weekday: true,
+            weekday_lang: "en",
+            show_date: true,
+            date_format: "MM/DD",
+            blink_colon: true,
+          },
+          objects: [
+            {
+              id: "cat",
+              type: "sprite",
+              size: [7, 6],
+              frames: [
+                [
+                  "1...1..",
+                  "11111..",
+                  "12121..",
+                  "11111.1",
+                  ".11111.",
+                  ".1...1.",
+                ],
+                [
+                  "1...1..",
+                  "11111..",
+                  "12121..",
+                  "111111.",
+                  ".1111..",
+                  "1.....1",
+                ],
+              ],
+            },
+            {
+              id: "heart",
+              type: "sprite",
+              size: [5, 4],
+              frames: [
+                [
+                  ".3.3.",
+                  "33333",
+                  ".333.",
+                  "..3..",
+                ],
+              ],
+            },
+            {
+              id: "sparkle",
+              type: "sprite",
+              size: [3, 3],
+              frames: [
+                [
+                  ".2.",
+                  "212",
+                  ".2.",
+                ],
+              ],
+            },
+          ],
+          actors: [
+            {
+              id: "main_cat",
+              object_id: "cat",
+              x: 4,
+              y: 9,
+              z: 1,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 3, loop: true },
+                { type: "bounce", axis: "y", amplitude: 2, period_frames: 12 },
+              ],
+            },
+            {
+              id: "floating_heart",
+              object_id: "heart",
+              x: 10,
+              y: 3,
+              z: 2,
+              behaviors: [
+                { type: "blink", on_frames: 8, off_frames: 4 },
+                { type: "move", dx: 0, dy: -1, step_frames: 4, range: 2, mode: "pingpong" },
+              ],
+            },
+            {
+              id: "left_sparkle",
+              object_id: "sparkle",
+              x: 1,
+              y: 2,
+              z: 0,
+              behaviors: [
+                { type: "blink", on_frames: 5, off_frames: 7, phase_frames: 3 },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        label: "2. Baby-G Dolphin (24×24 · LCD Ice)",
+        scene: {
+          schema_version: 1,
+          id: "babyg_dolphin_01",
+          name: "Baby-G Dolphin",
+          canvas: {
+            width: 24,
+            height: 24,
+            fps: 10,
+            theme: "lcd_ice",
+            dot_shape: "lcd_segment",
+            gap: 2,
+            bg_color: "#B9D7D9",
+            off_dot_color: "#A5C4C7",
+          },
+          palette: {
+            "1": "#102A3A",
+            "2": "#3A6478",
+            "3": "#1E88A8",
+          },
+          clock: {
+            enabled: true,
+            position: "11h",
+            size: "sm",
+            background: "opaque",
+            frame: "style_1",
+            format: "12h",
+            time_format: "A hh:mm",
+            show_weekday: true,
+            weekday_lang: "en",
+            show_date: true,
+            date_format: "MM/DD",
+            blink_colon: true,
+          },
+          objects: [
+            {
+              id: "dolphin",
+              type: "sprite",
+              size: [11, 7],
+              frames: [
+                [
+                  ".....11....",
+                  "....1111...",
+                  "..1111111..",
+                  ".111112111.",
+                  "111.1111111",
+                  "1....111...",
+                  "...........",
+                ],
+                [
+                  "....11.....",
+                  "...1111....",
+                  "..1111111..",
+                  "1111112111.",
+                  ".11.1111111",
+                  ".....111...",
+                  "....1......",
+                ],
+              ],
+            },
+            {
+              id: "wave",
+              type: "sprite",
+              size: [8, 3],
+              frames: [
+                [
+                  ".22...22",
+                  "2222.222",
+                  "11111111",
+                ],
+                [
+                  "22...22.",
+                  "222.2222",
+                  "11111111",
+                ],
+              ],
+            },
+            {
+              id: "splash",
+              type: "sprite",
+              size: [3, 3],
+              frames: [
+                [
+                  ".3.",
+                  "3.3",
+                  ".3.",
+                ],
+              ],
+            },
+          ],
+          actors: [
+            {
+              id: "dolphin_main",
+              object_id: "dolphin",
+              x: 4,
+              y: 10,
+              z: 2,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 4, loop: true },
+                { type: "bounce", axis: "y", amplitude: 3, period_frames: 16 },
+                { type: "move", dx: 1, dy: 0, step_frames: 5, range: 5, mode: "pingpong" },
+              ],
+            },
+            {
+              id: "splash_dot",
+              object_id: "splash",
+              x: 18,
+              y: 5,
+              z: 1,
+              behaviors: [
+                { type: "blink", on_frames: 4, off_frames: 6 },
+                { type: "bounce", axis: "y", amplitude: 1, period_frames: 10 },
+              ],
+            },
+            {
+              id: "wave_1",
+              object_id: "wave",
+              x: 0,
+              y: 20,
+              z: 3,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 3, loop: true },
+                { type: "move", dx: -1, dy: 0, step_frames: 2, range: 24, mode: "wrap" },
+              ],
+            },
+            {
+              id: "wave_2",
+              object_id: "wave",
+              x: 8,
+              y: 20,
+              z: 3,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 3, loop: true },
+                { type: "move", dx: -1, dy: 0, step_frames: 2, range: 24, mode: "wrap" },
+              ],
+            },
+            {
+              id: "wave_3",
+              object_id: "wave",
+              x: 16,
+              y: 20,
+              z: 3,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 3, loop: true },
+                { type: "move", dx: -1, dy: 0, step_frames: 2, range: 24, mode: "wrap" },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        label: "3. Neon Invader (16×16 · OLED Neon)",
+        scene: {
+          schema_version: 1,
+          id: "neon_invader_01",
+          name: "Neon Invader",
+          canvas: {
+            width: 16,
+            height: 16,
+            fps: 10,
+            theme: "oled_neon",
+            dot_shape: "round",
+            gap: 4,
+            bg_color: "#000000",
+            off_dot_color: "#111622",
+          },
+          palette: {
+            "1": "#22D3EE",
+            "2": "#FFFFFF",
+            "3": "#F472B6",
+            "4": "#FDE047",
+            "5": "#A78BFA",
+          },
+          clock: {
+            enabled: true,
+            position: "center",
+            size: "md",
+            background: "transparent",
+            frame: "style_3",
+            format: "24h",
+            time_format: "HH:mm:ss",
+            show_weekday: true,
+            weekday_lang: "en",
+            show_date: false,
+            date_format: "MM/DD",
+            blink_colon: true,
+          },
+          objects: [
+            {
+              id: "alien",
+              type: "sprite",
+              size: [9, 7],
+              frames: [
+                [
+                  "..1...1..",
+                  "...1.1...",
+                  "..11111..",
+                  ".1121211.",
+                  "111111111",
+                  "1.11111.1",
+                  "..1...1..",
+                ],
+                [
+                  "..1...1..",
+                  "1..1.1..1",
+                  "1.11111.1",
+                  "111212111",
+                  ".1111111.",
+                  "..1...1..",
+                  ".1.....1.",
+                ],
+              ],
+            },
+            {
+              id: "star",
+              type: "sprite",
+              size: [3, 3],
+              frames: [
+                [
+                  ".3.",
+                  "343",
+                  ".3.",
+                ],
+                [
+                  "...",
+                  ".4.",
+                  "...",
+                ],
+              ],
+            },
+          ],
+          actors: [
+            {
+              id: "star_left",
+              object_id: "star",
+              x: 1,
+              y: 1,
+              z: 0,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 5, loop: true },
+                { type: "blink", on_frames: 7, off_frames: 3 },
+              ],
+            },
+            {
+              id: "star_right",
+              object_id: "star",
+              x: 12,
+              y: 12,
+              z: 0,
+              palette_map: { "3": "5", "4": "2" },
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 4, loop: true },
+                { type: "blink", on_frames: 6, off_frames: 4, phase_frames: 4 },
+              ],
+            },
+            {
+              id: "hero_alien",
+              object_id: "alien",
+              x: 1,
+              y: 5,
+              z: 2,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 3, loop: true },
+                { type: "move", dx: 1, dy: 0, step_frames: 3, range: 5, mode: "pingpong" },
+                { type: "bounce", axis: "y", amplitude: 1, period_frames: 10 },
+              ],
+            },
+          ],
+        },
+      },
+      {
+        label: "4. Countryside Bike (48×48 · 시골 자전거)",
+        scene: {
+          schema_version: 1,
+          id: "countryside_bike_48",
+          name: "Countryside Bike Ride",
+          canvas: {
+            width: 48,
+            height: 48,
+            fps: 12,
+            theme: "color_matrix",
+            dot_shape: "square",
+            gap: 1,
+            full_bleed: true,
+            bg_color: "#87CEEB",
+            off_dot_color: "#7CC3E0",
+          },
+          palette: {
+            "1": "#1E293B",
+            "2": "#FFFFFF",
+            "3": "#FACC15",
+            "4": "#F97316",
+            "5": "#EF4444",
+            "6": "#3B82F6",
+            "7": "#FDE68A",
+            "8": "#5B7C99",
+            "9": "#7C9BB5",
+            "A": "#4ADE80",
+            "B": "#16A34A",
+            "C": "#15803D",
+            "D": "#92400E",
+            "E": "#94A3B8",
+            "F": "#64748B",
+          },
+          clock: {
+            enabled: true,
+            position: "11h",
+            size: "sm",
+            background: "translucent",
+            frame: "style_2",
+            format: "24h",
+            time_format: "HH:mm",
+            show_weekday: true,
+            weekday_lang: "ko",
+            show_date: true,
+            date_format: "MM/DD",
+            blink_colon: true,
+          },
+          objects: [
+            {
+              id: "sun",
+              type: "sprite",
+              size: [7, 7],
+              frames: [
+                [
+                  "...3...",
+                  ".3.3.3.",
+                  "..343..",
+                  "3343433",
+                  "..343..",
+                  ".3.3.3.",
+                  "...3...",
+                ],
+                [
+                  ".......",
+                  "..3.3..",
+                  ".33433.",
+                  "..434..",
+                  ".33433.",
+                  "..3.3..",
+                  ".......",
+                ],
+              ],
+            },
+            {
+              id: "cloud_big",
+              type: "sprite",
+              size: [12, 5],
+              frames: [
+                [
+                  "....2222....",
+                  "..22222222..",
+                  ".2222222222.",
+                  "222222222222",
+                  ".EEEEEEEEEE.",
+                ],
+              ],
+            },
+            {
+              id: "cloud_small",
+              type: "sprite",
+              size: [8, 4],
+              frames: [
+                [
+                  "..2222..",
+                  ".222222.",
+                  "22222222",
+                  ".EEEEEE.",
+                ],
+              ],
+            },
+            {
+              id: "bird",
+              type: "sprite",
+              size: [5, 3],
+              frames: [
+                [
+                  "1...1",
+                  ".1.1.",
+                  "..1..",
+                ],
+                [
+                  ".....",
+                  ".1.1.",
+                  "1.1.1",
+                ],
+              ],
+            },
+            {
+              id: "mountain",
+              type: "sprite",
+              size: [24, 12],
+              frames: [
+                [
+                  "......99................",
+                  ".....9998...............",
+                  "....999888......99......",
+                  "...99988888....9998.....",
+                  "..9998888888..999888....",
+                  ".99988888888899988888...",
+                  "9998888888888898888888..",
+                  "99888888888888888888888.",
+                  "888888888888888888888888",
+                  "888888888888888888888888",
+                  "888888888888888888888888",
+                  "888888888888888888888888",
+                ],
+              ],
+            },
+            {
+              id: "meadow_tile",
+              type: "sprite",
+              size: [16, 10],
+              frames: [
+                [
+                  "....AAAA........",
+                  "..AAAAAAAA....AA",
+                  ".AAAAAAAAAAA.AAA",
+                  "AAAAAAAAAAAAAAAA",
+                  "AA3AAAAAAAAAAAAA",
+                  "BBBBBBBBBBBBBBBB",
+                  "BBBBBBBBBB5BBBBB",
+                  "BBBBBBBBBBBBBBBB",
+                  "CCCCCCCCCCCCCCCC",
+                  "CCCCCCCCCCCCCCCC",
+                ],
+              ],
+            },
+            {
+              id: "farmhouse",
+              type: "sprite",
+              size: [12, 11],
+              frames: [
+                [
+                  ".........2..",
+                  "........2...",
+                  "........D...",
+                  "....5555D...",
+                  "...555555...",
+                  "..55555555..",
+                  ".5555555555.",
+                  "..77777777..",
+                  "..73377D77..",
+                  "..73377D77..",
+                  "..77777D77..",
+                ],
+                [
+                  "........22..",
+                  ".........2..",
+                  "........D...",
+                  "....5555D...",
+                  "...555555...",
+                  "..55555555..",
+                  ".5555555555.",
+                  "..77777777..",
+                  "..73377D77..",
+                  "..73377D77..",
+                  "..77777D77..",
+                ],
+              ],
+            },
+            {
+              id: "tree",
+              type: "sprite",
+              size: [7, 10],
+              frames: [
+                [
+                  "..AAA..",
+                  ".AAABB.",
+                  "AAABBBB",
+                  "AABBBBB",
+                  "ABBBCCC",
+                  ".BBCCC.",
+                  "...D...",
+                  "...D...",
+                  "...D...",
+                  "..DDD..",
+                ],
+              ],
+            },
+            {
+              id: "fence",
+              type: "sprite",
+              size: [8, 3],
+              frames: [
+                [
+                  "D..D..D.",
+                  "DDDDDDDD",
+                  "D..D..D.",
+                ],
+              ],
+            },
+            {
+              id: "road_tile",
+              type: "sprite",
+              size: [16, 14],
+              frames: [
+                [
+                  "BBBBBBBBBBBBBBBB",
+                  "CCCCCCCCCCCCCCCC",
+                  "EEEEEEEEEEEEEEEE",
+                  "FFFFFFFFFFFFFFFF",
+                  "FFFFFFFFFFFFFFFF",
+                  "FFFFFFFFFFFFFFFF",
+                  "FF22222FFF22222F",
+                  "FFFFFFFFFFFFFFFF",
+                  "FFFFFFFFFFFFFFFF",
+                  "FFFFFFFFFFFFFFFF",
+                  "EEEEEEEEEEEEEEEE",
+                  "BBBBBBBBBBBBBBBB",
+                  "CC3CCCCCCCC5CCCC",
+                  "CCCCCCCCCCCCCCCC",
+                ],
+              ],
+            },
+            {
+              id: "cyclist",
+              type: "sprite",
+              size: [19, 17],
+              frames: [
+                [
+                  ".......555.........",
+                  "......55555........",
+                  ".......7771........",
+                  "....555577.........",
+                  "..55..6666.........",
+                  "......666666.......",
+                  ".....6666..66711...",
+                  ".....DD66.....1....",
+                  "......555555555....",
+                  ".....5..66...5.....",
+                  "..111.5..6..5.111..",
+                  ".1.2.1.5.6.5.1.2.1.",
+                  "1..2..1.565.1..2..1",
+                  "122E22155E..122E221",
+                  "1..2..1..11.1..2..1",
+                  ".1.2.1.......1.2.1.",
+                  "..111.........111..",
+                ],
+                [
+                  ".......555.........",
+                  "......55555........",
+                  ".......7771........",
+                  "...5555577.........",
+                  ".55...6666.........",
+                  "......666666.......",
+                  ".....6666..66711...",
+                  ".....DD66.....1....",
+                  "......555555555....",
+                  ".....5.66....5.....",
+                  "..111.5.66..5.111..",
+                  ".1...1.5.6.5.1...1.",
+                  "1.2.2.1.565.1.2.2.1",
+                  "1..E..155E111..E..1",
+                  "1.2.2.1.....1.2.2.1",
+                  ".1...1.......1...1.",
+                  "..111.........111..",
+                ],
+                [
+                  ".......555.........",
+                  "......55555........",
+                  ".......7771........",
+                  "....555577.........",
+                  "...55.6666.........",
+                  "......666666.......",
+                  ".....6666..66711...",
+                  ".....DD66.....1....",
+                  "......555555555....",
+                  ".....5.66....5.....",
+                  "..111.566...5.111..",
+                  ".1.2.1.511.5.1.2.1.",
+                  "1..2..1.5.5.1..2..1",
+                  "122E22155E..122E221",
+                  "1..2..1.....1..2..1",
+                  ".1.2.1.......1.2.1.",
+                  "..111.........111..",
+                ],
+                [
+                  ".......555.........",
+                  "......55555........",
+                  ".......7771........",
+                  ".....55577.........",
+                  "..555.6666.........",
+                  "......666666.......",
+                  ".....6666..66711...",
+                  ".....DD66.....1....",
+                  "......555555555....",
+                  ".....5..66...5.....",
+                  "..111.5.66..5.111..",
+                  ".1...1.56..5.1...1.",
+                  "1.2.2.115.5.1.2.2.1",
+                  "1..E..155E..1..E..1",
+                  "1.2.2.1.....1.2.2.1",
+                  ".1...1.......1...1.",
+                  "..111.........111..",
+                ],
+              ],
+            },
+          ],
+          actors: [
+            {
+              id: "sun_main",
+              object_id: "sun",
+              x: 36,
+              y: 4,
+              z: 0,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 6, loop: true },
+              ],
+            },
+            {
+              id: "cloud_1",
+              object_id: "cloud_big",
+              x: 5,
+              y: 5,
+              z: 0,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 6, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "cloud_2",
+              object_id: "cloud_small",
+              x: 24,
+              y: 9,
+              z: 0,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 8, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "bird_1",
+              object_id: "bird",
+              x: 16,
+              y: 8,
+              z: 1,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 3, loop: true },
+                { type: "move", dx: 1, dy: 0, step_frames: 4, range: 48, mode: "wrap" },
+                { type: "bounce", axis: "y", amplitude: 1, period_frames: 14 },
+              ],
+            },
+            {
+              id: "mountain_a",
+              object_id: "mountain",
+              x: 0,
+              y: 16,
+              z: 1,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 5, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "mountain_b",
+              object_id: "mountain",
+              x: 24,
+              y: 16,
+              z: 1,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 5, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "meadow_a",
+              object_id: "meadow_tile",
+              x: 0,
+              y: 25,
+              z: 2,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 3, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "meadow_b",
+              object_id: "meadow_tile",
+              x: 16,
+              y: 25,
+              z: 2,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 3, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "meadow_c",
+              object_id: "meadow_tile",
+              x: 32,
+              y: 25,
+              z: 2,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 3, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "farmhouse_main",
+              object_id: "farmhouse",
+              x: 31,
+              y: 18,
+              z: 3,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 5, loop: true },
+                { type: "move", dx: -1, dy: 0, step_frames: 3, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "tree_1",
+              object_id: "tree",
+              x: 6,
+              y: 20,
+              z: 3,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 2, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "tree_2",
+              object_id: "tree",
+              x: 22,
+              y: 21,
+              z: 3,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 2, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "fence_1",
+              object_id: "fence",
+              x: 0,
+              y: 31,
+              z: 4,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 2, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "fence_2",
+              object_id: "fence",
+              x: 16,
+              y: 31,
+              z: 4,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 2, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "fence_3",
+              object_id: "fence",
+              x: 32,
+              y: 31,
+              z: 4,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 2, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "road_a",
+              object_id: "road_tile",
+              x: 0,
+              y: 34,
+              z: 5,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 1, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "road_b",
+              object_id: "road_tile",
+              x: 16,
+              y: 34,
+              z: 5,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 1, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "road_c",
+              object_id: "road_tile",
+              x: 32,
+              y: 34,
+              z: 5,
+              behaviors: [
+                { type: "move", dx: -1, dy: 0, step_frames: 1, range: 48, mode: "wrap" },
+              ],
+            },
+            {
+              id: "hero_cyclist",
+              object_id: "cyclist",
+              x: 14,
+              y: 26,
+              z: 7,
+              behaviors: [
+                { type: "frame_cycle", interval_frames: 2, loop: true },
+                { type: "bounce", axis: "y", amplitude: 1, period_frames: 8 },
+              ],
+            },
+          ],
+        },
+      },
+
+      {
+        label: "5. Granzort Magic Circle (48×48 · 그랑죠 마법진)",
+        scene: {
+          schema_version: 1,
+          id: "granzort_magic_circle_48",
+          name: "Granzort Magic Circle",
+          canvas: {"width": 48, "height": 48, "fps": 10, "theme": "oled_neon", "dot_shape": "square", "gap": 1, "full_bleed": true, "bg_color": "#06040C", "off_dot_color": "#110D1F"},
+          palette: {"1": "#7F1D1D", "2": "#DC2626", "3": "#F97316", "4": "#FACC15", "5": "#FEF08A", "6": "#FFFFFF", "7": "#22D3EE", "8": "#A855F7"},
+          clock: {
+            enabled: true,
+            position: "5h",
+            size: "sm",
+            background: "translucent",
+            frame: "style_3",
+            format: "24h",
+            time_format: "HH:mm:ss",
+            show_weekday: true,
+            weekday_lang: "ko",
+            show_date: true,
+            date_format: "MM/DD",
+            blink_colon: true,
+          },
+          objects: [
+            {
+              id: "outer_ring", type: "sprite", size: [43, 43],
+              frames: [
+                [
+                  ".....................4.....................",
+                  "....................454222.................",
+                  ".....................43333322..............",
+                  "..........................33332............",
+                  ".............................3332..........",
+                  "...............................3322........",
+                  ".................................322.......",
+                  "..................................332......",
+                  "...................................322.....",
+                  "....................................32.....",
+                  ".....................................32....",
+                  ".....................................33....",
+                  "......................................32...",
+                  "......................................33...",
+                  ".......................................32..",
+                  ".......................................32..",
+                  ".......................................33..",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................34.",
+                  "........................................34.",
+                  "........................................34.",
+                  "........................................44.",
+                  ".......................................34..",
+                  ".......................................34..",
+                  ".......................................34..",
+                  "......................................34...",
+                  "......................................54...",
+                  ".....................................565...",
+                  "......................................5....",
+                  "...........................................",
+                  "...........................................",
+                  "...........................................",
+                  "...........................................",
+                  "...........................................",
+                  "...........................................",
+                  "...........................................",
+                  "...........................................",
+                  "...........................................",
+                  "...........................................",
+                ],
+                [
+                  "...........................................",
+                  ".....................22222.................",
+                  ".....................33333322..............",
+                  "..........................33332............",
+                  ".............................3332..........",
+                  "...............................3322........",
+                  ".................................322.......",
+                  "..................................332......",
+                  "...................................322.....",
+                  "....................................32.....",
+                  ".....................................32....",
+                  ".....................................33....",
+                  "......................................32...",
+                  "......................................33...",
+                  ".......................................32..",
+                  ".......................................32..",
+                  ".......................................33..",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  "........................................32.",
+                  ".......................................33..",
+                  ".......................................32..",
+                  ".......................................32..",
+                  "......................................33...",
+                  "....5.................................32...",
+                  "...565...............................33....",
+                  "....54...............................32....",
+                  ".....43.............................32.....",
+                  ".....443...........................322.....",
+                  "......443.........................332......",
+                  ".......443.......................322.......",
+                  "........4443...................3322........",
+                  "..........4433...............3332..........",
+                  "............23333.........33332............",
+                  "..............223333333333322..............",
+                  ".................222222222.................",
+                  "...........................................",
+                ],
+                [
+                  "...........................................",
+                  ".................222222222.................",
+                  "..............223333333333322..............",
+                  "............23333.........33332............",
+                  "..........2333.......3.......3332..........",
+                  "........2233.........3333333...3322........",
+                  ".......223.................333...322.......",
+                  "......233....................33...332......",
+                  ".....223.......................33..322.....",
+                  ".....23.........................33..32.....",
+                  "....23...........................33..32....",
+                  "....33............................3..33....",
+                  "...23..............................3..32...",
+                  "...33..............................33.33...",
+                  "..23................................3..32..",
+                  "..23................................33.32..",
+                  "..33.................................3.33..",
+                  ".23..................................3..32.",
+                  ".23..................................3..32.",
+                  ".23..................................3..32.",
+                  ".23..................................3..32.",
+                  ".23..................................33.32.",
+                  ".23..................................3..32.",
+                  ".23..................................3..32.",
+                  ".23..................................3..32.",
+                  ".23..................................3..32.",
+                  "..33.................................3.33..",
+                  "..23................................33.32..",
+                  "..23................................3..32..",
+                  "...33..............................33.33...",
+                  "...23..............................3..32...",
+                  "....33............................3..33....",
+                  "....23...........................33..32....",
+                  ".....23.........................33..32.....",
+                  ".....223.......................33..322.....",
+                  "......233....................33...332......",
+                  ".......223.....5...........333...322.......",
+                  "........2233..56533333333333...3322........",
+                  "..........2333.5.....3.......3332..........",
+                  "............23333.........33332............",
+                  "..............223333333333322..............",
+                  ".................222222222.................",
+                  "...........................................",
+                ],
+                [
+                  "...........................................",
+                  "...............1111222221111...............",
+                  ".............1122222...2222211.............",
+                  "...........1222......4......2221...........",
+                  ".........1122.................2211.........",
+                  "........122.4...33333333333...4.221........",
+                  ".......122....33...........33....221.......",
+                  "......122...33...............33...221......",
+                  ".....122..333.................333..221.....",
+                  "....122..33.....................33..221....",
+                  "....12..33.......................33..21....",
+                  "...12...3.........................3...21...",
+                  "...224.33.........................33.422...",
+                  "..12...3...........................3...21..",
+                  "..12..3.............................3..21..",
+                  ".12...3.............................3...21.",
+                  ".12..3...............................3..21.",
+                  ".12..3...............................3..21.",
+                  ".12..3...............................3..21.",
+                  ".22..3...............................3..22.",
+                  ".2...3...............................3...2.",
+                  ".2.4.3...............................3.4.2.",
+                  ".2...3...............................3...2.",
+                  ".22..3...............................3..22.",
+                  ".12..3...............................3..21.",
+                  ".12..3...............................3..21.",
+                  ".12..3...............................3..21.",
+                  ".12...3.............................3...21.",
+                  "..12..3.............................3..21..",
+                  "..12...3...........................3...21..",
+                  "...224.33.........................33.422...",
+                  "...12...3.........................3...21...",
+                  "....12..33.......................33..21....",
+                  "....122..33.....................33..221....",
+                  ".....122..333.................333..221.....",
+                  "......122...33...............33...221......",
+                  ".......122....33...........33....221.......",
+                  "........122.4...33333333333...4.221........",
+                  ".........1122.................2211.........",
+                  "...........1222......4......2221...........",
+                  ".............1122222...2222211.............",
+                  "...............1111222221111...............",
+                  "...........................................",
+                ],
+                [
+                  "...........................................",
+                  "...............1111222221111...............",
+                  ".............1122222...2222211.............",
+                  "...........1222......4......2221...........",
+                  ".........1122.................2211.........",
+                  "........122.4...33333333333...4.221........",
+                  ".......122....33...........33....221.......",
+                  "......122...33...............33...221......",
+                  ".....122..333.................333..221.....",
+                  "....122..33.....................33..221....",
+                  "....12..33.......................33..21....",
+                  "...12...3.........................3...21...",
+                  "...224.33.........................33.422...",
+                  "..12...3...........................3...21..",
+                  "..12..3.............................3..21..",
+                  ".12...3.............................3...21.",
+                  ".12..3...............................3..21.",
+                  ".12..3...............................3..21.",
+                  ".12..3...............................3..21.",
+                  ".22..3...............................3..22.",
+                  ".2...3...............................3...2.",
+                  ".2.4.3...............................3.4.2.",
+                  ".2...3...............................3...2.",
+                  ".22..3...............................3..22.",
+                  ".12..3...............................3..21.",
+                  ".12..3...............................3..21.",
+                  ".12..3...............................3..21.",
+                  ".12...3.............................3...21.",
+                  "..12..3.............................3..21..",
+                  "..12...3...........................3...21..",
+                  "...224.33.........................33.422...",
+                  "...12...3.........................3...21...",
+                  "....12..33.......................33..21....",
+                  "....122..33.....................33..221....",
+                  ".....122..333.................333..221.....",
+                  "......122...33...............33...221......",
+                  ".......122....33...........33....221.......",
+                  "........122.4...33333333333...4.221........",
+                  ".........1122.................2211.........",
+                  "...........1222......4......2221...........",
+                  ".............1122222...2222211.............",
+                  "...............1111222221111...............",
+                  "...........................................",
+                ],
+                [
+                  ".....................4.....................",
+                  "...............1111245421111...............",
+                  ".............1122222.4.2222211.............",
+                  "...........1222......4......2221...........",
+                  ".........1122.................2211.........",
+                  "........122.4...44444444444...4.221........",
+                  ".......122....44...........44....221.......",
+                  "......122...44...............44...221......",
+                  ".....122..444.................444..221.....",
+                  "....122..44.....................44..221....",
+                  "....42..44.......................44..24....",
+                  "...454..4.........................4..454...",
+                  "...244.44.........................44.442...",
+                  "..12...4...........................4...21..",
+                  "..12..4.............................4..21..",
+                  ".12...4.............................4...21.",
+                  ".12..4...............................4..21.",
+                  ".12..4...............................4..21.",
+                  ".12..4...............................4..21.",
+                  ".22..4...............................4..22.",
+                  ".2...4...............................4...2.",
+                  ".2.4.4...............................4.4.2.",
+                  ".2...4...............................4...2.",
+                  ".22..4...............................4..22.",
+                  ".12..4...............................4..21.",
+                  ".12..4...............................4..21.",
+                  ".12..4...............................4..21.",
+                  ".12...4.............................4...21.",
+                  "..12..4.............................4..21..",
+                  "..12...4...........................4...21..",
+                  "...244.44.........................44.442...",
+                  "...454..4.........................4..454...",
+                  "....42..44.......................44..24....",
+                  "....122..44.....................44..221....",
+                  ".....122..444.................444..221.....",
+                  "......122...44...............44...221......",
+                  ".......122....44...........44....221.......",
+                  "........122.4...44444444444...4.221........",
+                  ".........1122.................2211.........",
+                  "...........1222......4......2221...........",
+                  ".............1122222.4.2222211.............",
+                  "...............1111245421111...............",
+                  ".....................4.....................",
+                ],
+                [
+                  ".....................4.....................",
+                  "...............1111346431111...............",
+                  ".............1133333.4.3333311.............",
+                  "...........1333......5......3331...........",
+                  ".........1133.................3311.........",
+                  "........133.5...55555555555...5.331........",
+                  ".......133....55...........55....331.......",
+                  "......133...55...............55...331......",
+                  ".....133..555.................555..331.....",
+                  "....133..55.....................55..331....",
+                  "....43..55.......................55..34....",
+                  "...464..5.........................5..464...",
+                  "...345.55.........................55.543...",
+                  "..13...5...........................5...31..",
+                  "..13..5.............................5..31..",
+                  ".13...5.............................5...31.",
+                  ".13..5...............................5..31.",
+                  ".13..5...............................5..31.",
+                  ".13..5...............................5..31.",
+                  ".33..5...............................5..33.",
+                  ".3...5...............................5...3.",
+                  ".3.5.5...............................5.5.3.",
+                  ".3...5...............................5...3.",
+                  ".33..5...............................5..33.",
+                  ".13..5...............................5..31.",
+                  ".13..5...............................5..31.",
+                  ".13..5...............................5..31.",
+                  ".13...5.............................5...31.",
+                  "..13..5.............................5..31..",
+                  "..13...5...........................5...31..",
+                  "...345.55.........................55.543...",
+                  "...464..5.........................5..464...",
+                  "....43..55.......................55..34....",
+                  "....133..55.....................55..331....",
+                  ".....133..555.................555..331.....",
+                  "......133...55...............55...331......",
+                  ".......133....55...........55....331.......",
+                  "........133.5...55555555555...5.331........",
+                  ".........1133.................3311.........",
+                  "...........1333......5......3331...........",
+                  ".............1133333.4.3333311.............",
+                  "...............1111346431111...............",
+                  ".....................4.....................",
+                ],
+                [
+                  ".....................4.....................",
+                  "...............1111346431111...............",
+                  ".............1133333.4.3333311.............",
+                  "...........1333......6......3331...........",
+                  ".........1133.................3311.........",
+                  "........133.5...55555555555...5.331........",
+                  ".......133....55...........55....331.......",
+                  "......133...55...............55...331......",
+                  ".....133..555.................555..331.....",
+                  "....133..55.....................55..331....",
+                  "....43..55.......................55..34....",
+                  "...464..5.........................5..464...",
+                  "...346.55.........................55.643...",
+                  "..13...5...........................5...31..",
+                  "..13..5.............................5..31..",
+                  ".13...5.............................5...31.",
+                  ".13..5...............................5..31.",
+                  ".13..5...............................5..31.",
+                  ".13..5...............................5..31.",
+                  ".33..5...............................5..33.",
+                  ".3...5...............................5...3.",
+                  ".3.5.5...............................5.5.3.",
+                  ".3...5...............................5...3.",
+                  ".33..5...............................5..33.",
+                  ".13..5...............................5..31.",
+                  ".13..5...............................5..31.",
+                  ".13..5...............................5..31.",
+                  ".13...5.............................5...31.",
+                  "..13..5.............................5..31..",
+                  "..13...5...........................5...31..",
+                  "...346.55.........................55.643...",
+                  "...464..5.........................5..464...",
+                  "....43..55.......................55..34....",
+                  "....133..55.....................55..331....",
+                  ".....133..555.................555..331.....",
+                  "......133...55...............55...331......",
+                  ".......133....55...........55....331.......",
+                  "........133.5...55555555555...5.331........",
+                  ".........1133.................3311.........",
+                  "...........1333......6......3331...........",
+                  ".............1133333.4.3333311.............",
+                  "...............1111346431111...............",
+                  ".....................4.....................",
+                ],
+              ],
+            },
+            {
+              id: "hexagram", type: "sprite", size: [35, 35],
+              frames: [
+                [
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                ],
+                [
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                ],
+                [
+                  ".................5.................",
+                  "................565................",
+                  ".................5.................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  ".................4.................",
+                  "................464................",
+                  ".................4.................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                ],
+                [
+                  "...................................",
+                  ".................3.................",
+                  ".................33................",
+                  "..................3................",
+                  "..................33...............",
+                  "...................3...............",
+                  "...................33..............",
+                  "....................3..............",
+                  ".....................3.............",
+                  ".....................33............",
+                  "......................3............",
+                  "......................33...........",
+                  ".......................3...........",
+                  "........................3..........",
+                  "........................33.........",
+                  ".........................3.........",
+                  ".........................33........",
+                  "..........................3........",
+                  "..........................33.......",
+                  "...........................3.......",
+                  "............................3......",
+                  "............................3......",
+                  ".............................3.....",
+                  ".............................33....",
+                  "...5..........................3....",
+                  "..565444444444444444444444444444...",
+                  "...5...............................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                  "...................................",
+                ],
+                [
+                  "...................................",
+                  ".................3.................",
+                  "................333................",
+                  "................3.3................",
+                  "...............33.33...............",
+                  "...............3...3...............",
+                  "..............33...33..............",
+                  "..............3.....3..............",
+                  ".............3.......3.........5...",
+                  "...444444444444444444444444444565..",
+                  "....4.......3.........3........5...",
+                  "....44.....33.........33...........",
+                  ".....4.....3...........3...........",
+                  "......4...3.............3..........",
+                  "......4..33.............33.........",
+                  ".......4.3...............3.........",
+                  ".......443...............33........",
+                  "........4.................3........",
+                  ".......344................33.......",
+                  ".......3.4.................3.......",
+                  "......3..44.................3......",
+                  "......3...4.................3......",
+                  ".....3.....4.................3.....",
+                  "....33.....44................33....",
+                  "....3.......4.................3....",
+                  "...33333333344333333333333333333...",
+                  ".............4.....................",
+                  "..............4....................",
+                  "..............44...................",
+                  "...............4...................",
+                  "...............44..................",
+                  "................4..................",
+                  "................44.................",
+                  ".................4.................",
+                  "...................................",
+                ],
+                [
+                  "...................................",
+                  ".................5.................",
+                  "................333................",
+                  "................3.3................",
+                  "...............33.33...............",
+                  "...............3...3...............",
+                  "..............33...33..............",
+                  "..............3.....3..............",
+                  ".............3.......3.............",
+                  "...54444444433333333344444444445...",
+                  "....4.......333.....333.......4....",
+                  "....44.....33.........33.....44....",
+                  ".....4....33...........33....4.....",
+                  "......4...3.............3...4......",
+                  "......4..33.............33..4......",
+                  ".......4.3...............3.4.......",
+                  ".......433...............344.......",
+                  "........33...............34........",
+                  ".......333...............343.......",
+                  ".......3.3...............3.3.......",
+                  "......3..33.............33..3......",
+                  "......3...3.............3...3......",
+                  ".....3....33...........33....3.....",
+                  "....33.....33.........33.....33....",
+                  "....3.......333.....333.......3....",
+                  "...53333333333333333344333333335...",
+                  ".............4.......4.............",
+                  "..............4.....4..............",
+                  "..............44...44..............",
+                  "...............4...4...............",
+                  "...............44.44...............",
+                  "................4.4................",
+                  "................444................",
+                  ".................5.................",
+                  "...................................",
+                ],
+                [
+                  ".................5.................",
+                  "................565................",
+                  "................454................",
+                  "................4.4................",
+                  "...............44.44...............",
+                  "...............4...4...............",
+                  "..............44...44..............",
+                  "..............4.....4..............",
+                  "...5.........4.......4.........5...",
+                  "..5654444444444444444444444444565..",
+                  "...54.......444.....444.......45...",
+                  "....44.....44.........44.....44....",
+                  ".....4....44...........44....4.....",
+                  "......4...4.............4...4......",
+                  "......4..44.............44..4......",
+                  ".......4.4...............4.4.......",
+                  ".......444...............444.......",
+                  "........44...............44........",
+                  ".......444...............444.......",
+                  ".......4.4...............4.4.......",
+                  "......4..44.............44..4......",
+                  "......4...4.............4...4......",
+                  ".....4....44...........44....4.....",
+                  "....44.....44.........44.....44....",
+                  "...54.......444.....444.......45...",
+                  "..5654444444444444444444444444565..",
+                  "...5.........4.......4.........5...",
+                  "..............4.....4..............",
+                  "..............44...44..............",
+                  "...............4...4...............",
+                  "...............44.44...............",
+                  "................4.4................",
+                  "................454................",
+                  "................565................",
+                  ".................5.................",
+                ],
+                [
+                  ".................4.................",
+                  "................464................",
+                  "................545................",
+                  "................5.5................",
+                  "...............55.55...............",
+                  "...............5...5...............",
+                  "..............55...55..............",
+                  "..............5.....5..............",
+                  "...4.........5.......5.........4...",
+                  "..4644444444555555555444444444464..",
+                  "...44.......555.....555.......44...",
+                  "....44.....55.........55.....44....",
+                  ".....4....55...........55....4.....",
+                  "......4...5.............5...4......",
+                  "......4..55.............55..4......",
+                  ".......4.5...............5.4.......",
+                  ".......455...............544.......",
+                  "........55...............54........",
+                  ".......555...............545.......",
+                  ".......5.5...............5.5.......",
+                  "......5..55.............55..5......",
+                  "......5...5.............5...5......",
+                  ".....5....55...........55....5.....",
+                  "....55.....55.........55.....55....",
+                  "...45.......555.....555.......54...",
+                  "..4645555555555555555445555555464..",
+                  "...4.........4.......4.........4...",
+                  "..............4.....4..............",
+                  "..............44...44..............",
+                  "...............4...4...............",
+                  "...............44.44...............",
+                  "................4.4................",
+                  "................444................",
+                  "................464................",
+                  ".................4.................",
+                ],
+              ],
+            },
+            {
+              id: "granzort_emblem", type: "sprite", size: [13, 13],
+              frames: [
+                [
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                ],
+                [
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                ],
+                [
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                ],
+                [
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                ],
+                [
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                ],
+                [
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                  "......4......",
+                  ".....454.....",
+                  "....45654....",
+                  ".....454.....",
+                  "......4......",
+                  ".............",
+                  ".............",
+                  ".............",
+                  ".............",
+                ],
+                [
+                  "......4......",
+                  ".....444.....",
+                  "..4..242..4..",
+                  "...4224224...",
+                  "...2444442...",
+                  "..222242222..",
+                  "..277222772..",
+                  "..222222222..",
+                  "...2255522...",
+                  "...2222222...",
+                  "....24442....",
+                  ".....222.....",
+                  "......2......",
+                ],
+                [
+                  "......6......",
+                  ".....454.....",
+                  "..5..252..5..",
+                  "...5226225...",
+                  "...2556552...",
+                  "..222252222..",
+                  "..277222772..",
+                  "..222222222..",
+                  "...2266622...",
+                  "...2225222...",
+                  "....24542....",
+                  ".....242.....",
+                  "......4......",
+                ],
+              ],
+            },
+            {
+              id: "flame_wisp", type: "sprite", size: [3, 3],
+              frames: [
+                [
+                  ".4.",
+                  "464",
+                  ".3.",
+                ],
+                [
+                  "...",
+                  ".3.",
+                  ".2.",
+                ],
+              ],
+            },
+          ],
+          actors: [
+          {
+                    "id": "ring_draw",
+                    "object_id": "outer_ring",
+                    "x": 2,
+                    "y": 2,
+                    "z": 1,
+                    "behaviors": [
+                              {
+                                        "type": "frame_cycle",
+                                        "interval_frames": 3,
+                                        "loop": true
+                              }
+                    ]
+          },
+          {
+                    "id": "hex_draw",
+                    "object_id": "hexagram",
+                    "x": 6,
+                    "y": 6,
+                    "z": 2,
+                    "behaviors": [
+                              {
+                                        "type": "frame_cycle",
+                                        "interval_frames": 3,
+                                        "loop": true
+                              }
+                    ]
+          },
+          {
+                    "id": "emblem_summon",
+                    "object_id": "granzort_emblem",
+                    "x": 17,
+                    "y": 17,
+                    "z": 3,
+                    "behaviors": [
+                              {
+                                        "type": "frame_cycle",
+                                        "interval_frames": 3,
+                                        "loop": true
+                              }
+                    ]
+          },
+          {
+                    "id": "wisp_tl",
+                    "object_id": "flame_wisp",
+                    "x": 5,
+                    "y": 7,
+                    "z": 4,
+                    "behaviors": [
+                              {
+                                        "type": "frame_cycle",
+                                        "interval_frames": 3,
+                                        "loop": true
+                              },
+                              {
+                                        "type": "bounce",
+                                        "axis": "y",
+                                        "amplitude": 2,
+                                        "period_frames": 12
+                              },
+                              {
+                                        "type": "blink",
+                                        "on_frames": 8,
+                                        "off_frames": 4
+                              }
+                    ]
+          },
+          {
+                    "id": "wisp_tr",
+                    "object_id": "flame_wisp",
+                    "x": 39,
+                    "y": 7,
+                    "z": 4,
+                    "behaviors": [
+                              {
+                                        "type": "frame_cycle",
+                                        "interval_frames": 3,
+                                        "loop": true
+                              },
+                              {
+                                        "type": "bounce",
+                                        "axis": "y",
+                                        "amplitude": 2,
+                                        "period_frames": 12,
+                                        "phase_frames": 4
+                              },
+                              {
+                                        "type": "blink",
+                                        "on_frames": 7,
+                                        "off_frames": 5,
+                                        "phase_frames": 3
+                              }
+                    ]
+          },
+          {
+                    "id": "wisp_bl",
+                    "object_id": "flame_wisp",
+                    "x": 5,
+                    "y": 38,
+                    "z": 4,
+                    "palette_map": {
+                              "4": "8",
+                              "3": "2"
+                    },
+                    "behaviors": [
+                              {
+                                        "type": "frame_cycle",
+                                        "interval_frames": 4,
+                                        "loop": true
+                              },
+                              {
+                                        "type": "bounce",
+                                        "axis": "y",
+                                        "amplitude": 2,
+                                        "period_frames": 14,
+                                        "phase_frames": 2
+                              },
+                              {
+                                        "type": "blink",
+                                        "on_frames": 6,
+                                        "off_frames": 6,
+                                        "phase_frames": 5
+                              }
+                    ]
+          },
+          {
+                    "id": "wisp_br",
+                    "object_id": "flame_wisp",
+                    "x": 39,
+                    "y": 38,
+                    "z": 4,
+                    "palette_map": {
+                              "4": "7",
+                              "3": "8"
+                    },
+                    "behaviors": [
+                              {
+                                        "type": "frame_cycle",
+                                        "interval_frames": 4,
+                                        "loop": true
+                              },
+                              {
+                                        "type": "bounce",
+                                        "axis": "y",
+                                        "amplitude": 2,
+                                        "period_frames": 14,
+                                        "phase_frames": 6
+                              },
+                              {
+                                        "type": "blink",
+                                        "on_frames": 9,
+                                        "off_frames": 3,
+                                        "phase_frames": 2
+                              }
+                    ]
+          }
+],
+        },
+      },
+    ];
+
+    // =========================================================================
+    // 3. 스키마 & 단말 제약 검증기 (C 파서 + Gemini 출력 검증 규격 기준)
+    // =========================================================================
+    function validateScene(scene, rawByteLength) {
+      const errors = [];
+      const warnings = [];
+
+      if (!scene || typeof scene !== "object" || Array.isArray(scene)) {
+        return { ok: false, errors: ["루트 JSON은 객체여야 합니다."], warnings };
+      }
+
+      if (rawByteLength > MCU_LIMITS.MAX_JSON_BYTES) {
+        warnings.push(
+          `JSON 크기(${rawByteLength} B)가 단말 권장 상한(${MCU_LIMITS.MAX_JSON_BYTES} B)을 초과합니다.`
+        );
+      }
+
+      if (scene.schema_version !== 1) {
+        warnings.push(`schema_version은 1을 권장합니다 (현재: ${scene.schema_version}).`);
+      }
+
+      const cv = scene.canvas;
+      if (!cv || typeof cv !== "object") {
+        errors.push("canvas 객체가 누락되었습니다.");
+      } else {
+        if (!Number.isInteger(cv.width) || cv.width < 1 || cv.width > MCU_LIMITS.MAX_GRID_W) {
+          errors.push(`canvas.width는 1~${MCU_LIMITS.MAX_GRID_W} 정수여야 합니다.`);
+        }
+        if (!Number.isInteger(cv.height) || cv.height < 1 || cv.height > MCU_LIMITS.MAX_GRID_H) {
+          errors.push(`canvas.height는 1~${MCU_LIMITS.MAX_GRID_H} 정수여야 합니다.`);
+        }
+        if (cv.fps !== undefined && (!Number.isFinite(cv.fps) || cv.fps <= 0 || cv.fps > 60)) {
+          errors.push("canvas.fps는 1~60 범위여야 합니다.");
+        }
+      }
+
+      const palette = scene.palette;
+      if (!palette || typeof palette !== "object" || Array.isArray(palette)) {
+        errors.push("palette 객체가 누락되었습니다.");
+      } else {
+        const keys = Object.keys(palette);
+        if (keys.length > MCU_LIMITS.MAX_PALETTE) {
+          warnings.push(`palette 색상(${keys.length})이 상한(${MCU_LIMITS.MAX_PALETTE})을 초과합니다.`);
+        }
+        for (const key of keys) {
+          if (key.length !== 1 || key === ".") {
+            errors.push(`palette 키 "${key}"는 "."이 아닌 1글자여야 합니다.`);
+          }
+        }
+      }
+
+      const objectMap = new Map();
+      if (!Array.isArray(scene.objects) || scene.objects.length === 0) {
+        errors.push("objects 배열은 최소 1개 이상이어야 합니다.");
+      } else {
+        if (scene.objects.length > MCU_LIMITS.MAX_OBJECTS) {
+          warnings.push(`objects 개수(${scene.objects.length})가 상한(${MCU_LIMITS.MAX_OBJECTS})을 초과합니다.`);
+        }
+        scene.objects.forEach((obj, idx) => {
+          if (!obj || typeof obj.id !== "string" || !obj.id) {
+            errors.push(`objects[${idx}].id가 누락되었습니다.`);
+            return;
+          }
+          if (objectMap.has(obj.id)) {
+            errors.push(`중복된 object id: "${obj.id}"`);
+          }
+          objectMap.set(obj.id, obj);
+
+          if (obj.type !== "sprite") {
+            errors.push(`objects["${obj.id}"].type="${obj.type}" — 1차 프로토타입은 "sprite"만 지원합니다.`);
+            return;
+          }
+
+          if (!Array.isArray(obj.size) || obj.size.length !== 2) {
+            errors.push(`objects["${obj.id}"].size는 [w, h] 배열이어야 합니다.`);
+            return;
+          }
+          const [w, h] = obj.size;
+          if (!Array.isArray(obj.frames) || obj.frames.length === 0) {
+            errors.push(`objects["${obj.id}"].frames는 최소 1개 프레임이 필요합니다.`);
+            return;
+          }
+          if (obj.frames.length > MCU_LIMITS.MAX_FRAMES_PER_OBJECT) {
+            warnings.push(`objects["${obj.id}"] 프레임 수(${obj.frames.length})가 상한(${MCU_LIMITS.MAX_FRAMES_PER_OBJECT})을 초과합니다.`);
+          }
+
+          obj.frames.forEach((frame, fIdx) => {
+            if (!Array.isArray(frame) || frame.length !== h) {
+              errors.push(`objects["${obj.id}"].frames[${fIdx}] 행 수(${frame?.length})가 size[1](${h})과 다릅니다.`);
+              return;
+            }
+            frame.forEach((rowStr, rIdx) => {
+              if (typeof rowStr !== "string" || rowStr.length !== w) {
+                errors.push(
+                  `objects["${obj.id}"].frames[${fIdx}][${rIdx}] 길이(${rowStr?.length})가 size[0](${w})과 다릅니다.`
+                );
+              }
+            });
+          });
+        });
+      }
+
+      if (!Array.isArray(scene.actors)) {
+        errors.push("actors 배열이 누락되었습니다.");
+      } else {
+        if (scene.actors.length > MCU_LIMITS.MAX_ACTORS) {
+          warnings.push(`actors 개수(${scene.actors.length})가 상한(${MCU_LIMITS.MAX_ACTORS})을 초과합니다.`);
+        }
+        scene.actors.forEach((actor, idx) => {
+          if (!actor || typeof actor.object_id !== "string") {
+            errors.push(`actors[${idx}].object_id가 누락되었습니다.`);
+            return;
+          }
+          if (!objectMap.has(actor.object_id)) {
+            errors.push(`actors[${idx}]가 존재하지 않는 object_id "${actor.object_id}"를 참조합니다.`);
+          }
+          const behaviors = actor.behaviors || [];
+          if (behaviors.length > MCU_LIMITS.MAX_BEHAVIORS_PER_ACTOR) {
+            warnings.push(`actors["${actor.id || idx}"] behaviors(${behaviors.length})가 상한(${MCU_LIMITS.MAX_BEHAVIORS_PER_ACTOR})을 초과합니다.`);
+          }
+          behaviors.forEach((b, bIdx) => {
+            if (!b || !SUPPORTED_BEHAVIORS.has(b.type)) {
+              warnings.push(
+                `actors["${actor.id || idx}"].behaviors[${bIdx}].type="${b?.type}"은 1차 4종 동작 외 항목이므로 무시됩니다.`
+              );
+            }
+          });
+        });
+      }
+
+      if (scene.clock !== undefined && scene.clock !== null) {
+        const ck = scene.clock;
+        if (typeof ck !== "object" || Array.isArray(ck)) {
+          errors.push("clock 필드는 객체여야 합니다.");
+        } else {
+          if (ck.position !== undefined && !CLOCK_ENUMS.positions.has(ck.position)) {
+            errors.push(`clock.position="${ck.position}" — 허용값: 1h, 5h, 7h, 11h, center`);
+          }
+          if (ck.size !== undefined && !CLOCK_ENUMS.sizes.has(ck.size)) {
+            errors.push(`clock.size="${ck.size}" — 허용값: sm, md, lg`);
+          }
+          if (ck.background !== undefined && !CLOCK_ENUMS.backgrounds.has(ck.background)) {
+            errors.push(`clock.background="${ck.background}" — 허용값: opaque, translucent, transparent`);
+          }
+          if (ck.frame !== undefined && !CLOCK_ENUMS.frames.has(ck.frame)) {
+            errors.push(`clock.frame="${ck.frame}" — 허용값: none, style_1, style_2, style_3`);
+          }
+          if (ck.format !== undefined && !CLOCK_ENUMS.formats.has(ck.format)) {
+            errors.push(`clock.format="${ck.format}" — 허용값: 12h, 24h`);
+          }
+          if (ck.weekday_lang !== undefined && !CLOCK_ENUMS.weekdayLangs.has(ck.weekday_lang)) {
+            errors.push(`clock.weekday_lang="${ck.weekday_lang}" — 허용값: en, ko`);
+          }
+          if (ck.time_format !== undefined && (typeof ck.time_format !== "string" || !ck.time_format.trim())) {
+            errors.push("clock.time_format은 비어 있지 않은 문자열이어야 합니다.");
+          }
+          if (ck.date_format !== undefined && (typeof ck.date_format !== "string" || !ck.date_format.trim())) {
+            errors.push("clock.date_format은 비어 있지 않은 문자열이어야 합니다.");
+          }
+        }
+      }
+
+      return { ok: errors.length === 0, errors, warnings };
+    }
+
+    // =========================================================================
+    // 4. Stage 1 — 포터블 C 엔진 1:1 대응 결정론적 논리 그리드 합성기
+    //    evaluateScene(scene, tick) -> string[][] (W × H color hex or null)
+    // =========================================================================
+    function computeMoveSteps(stepCount, range, mode) {
+      if (range <= 0) return 0;
+      if (mode === "clamp") {
+        return Math.min(stepCount, range);
+      }
+      if (mode === "loop") {
+        return stepCount % (range + 1);
+      }
+      if (mode === "wrap") {
+        return stepCount % range;
+      }
+      // default: pingpong (0, 1, ..., range, range-1, ..., 1, 0)
+      const cycle = range * 2;
+      const m = stepCount % cycle;
+      return m <= range ? m : cycle - m;
+    }
+
+    function evaluateActorAtTick(actor, obj, tick, gridW, gridH) {
+      let frameIdx = 0;
+      let offsetX = 0;
+      let offsetY = 0;
+      let visible = true;
+      let wrapX = false;
+      let wrapY = false;
+
+      const behaviors = Array.isArray(actor.behaviors) ? actor.behaviors : [];
+
+      for (const b of behaviors) {
+        if (!b || typeof b.type !== "string") continue;
+
+        if (b.type === "frame_cycle") {
+          const interval = Math.max(1, Math.floor(b.interval_frames || 1));
+          const rawIdx = Math.floor(tick / interval);
+          const count = obj.frames.length;
+          frameIdx = b.loop === false ? Math.min(rawIdx, count - 1) : rawIdx % count;
+        } else if (b.type === "move") {
+          const dx = Math.trunc(b.dx || 0);
+          const dy = Math.trunc(b.dy || 0);
+          const stepFrames = Math.max(1, Math.floor(b.step_frames || 1));
+          const range = Math.max(0, Math.floor(b.range || 0));
+          const mode = b.mode || "pingpong";
+          const stepCount = Math.floor(tick / stepFrames);
+          const dist = computeMoveSteps(stepCount, range, mode);
+          offsetX += dx * dist;
+          offsetY += dy * dist;
+          if (mode === "wrap") {
+            if (dx !== 0) wrapX = true;
+            if (dy !== 0) wrapY = true;
+          }
+        } else if (b.type === "bounce") {
+          const amp = Math.trunc(b.amplitude || 0);
+          const period = Math.max(2, Math.floor(b.period_frames || 12));
+          const phase = Math.floor(b.phase_frames || 0);
+          const angle = (((tick + phase) % period) / period) * Math.PI * 2;
+          // 위로 튀어오르는 감각을 위해 y축은 -abs(sin)로 바닥 기준 탄성 점프
+          const delta = b.axis === "x"
+            ? Math.round(Math.sin(angle) * amp)
+            : -Math.round(Math.abs(Math.sin(angle)) * amp);
+          if (b.axis === "x") {
+            offsetX += delta;
+          } else {
+            offsetY += delta;
+          }
+        } else if (b.type === "blink") {
+          const onF = Math.max(1, Math.floor(b.on_frames || 4));
+          const offF = Math.max(1, Math.floor(b.off_frames || 4));
+          const phase = Math.floor(b.phase_frames || 0);
+          const pos = (tick + phase) % (onF + offF);
+          if (pos >= onF) {
+            visible = false;
+          }
+        }
+      }
+
+      let x = Math.trunc(actor.x || 0) + offsetX;
+      let y = Math.trunc(actor.y || 0) + offsetY;
+      if (wrapX) x = ((x % gridW) + gridW) % gridW;
+      if (wrapY) y = ((y % gridH) + gridH) % gridH;
+
+      return { frameIdx, x, y, visible, wrapX, wrapY };
+    }
+
+    function evaluateScene(scene, tick) {
+      const gridW = scene.canvas.width;
+      const gridH = scene.canvas.height;
+      const grid = new Array(gridW * gridH).fill(null);
+
+      const objectMap = new Map(scene.objects.map((o) => [o.id, o]));
+      const sortedActors = scene.actors
+        .map((actor, order) => ({ actor, order }))
+        .sort((a, b) => (a.actor.z || 0) - (b.actor.z || 0) || a.order - b.order);
+
+      for (const { actor } of sortedActors) {
+        const obj = objectMap.get(actor.object_id);
+        if (!obj || obj.type !== "sprite") continue;
+
+        const state = evaluateActorAtTick(actor, obj, tick, gridW, gridH);
+        if (!state.visible) continue;
+
+        const frame = obj.frames[state.frameIdx];
+        const [w, h] = obj.size;
+        const flipX = Boolean(actor.flip_x);
+        const flipY = Boolean(actor.flip_y);
+        const paletteMap = actor.palette_map || null;
+
+        for (let row = 0; row < h; row++) {
+          const srcRow = flipY ? h - 1 - row : row;
+          const line = frame[srcRow];
+          for (let col = 0; col < w; col++) {
+            const srcCol = flipX ? w - 1 - col : col;
+            const ch = line[srcCol];
+            if (ch === "." || ch === " ") continue;
+
+            const mappedKey = paletteMap && paletteMap[ch] ? paletteMap[ch] : ch;
+            const color = actor.tint || scene.palette[mappedKey];
+            if (!color) continue;
+
+            let gx = state.x + col;
+            let gy = state.y + row;
+            if (state.wrapX) gx = ((gx % gridW) + gridW) % gridW;
+            if (state.wrapY) gy = ((gy % gridH) + gridH) % gridH;
+
+            if (gx >= 0 && gx < gridW && gy >= 0 && gy < gridH) {
+              grid[gy * gridW + gx] = color;
+            }
+          }
+        }
+      }
+
+      return { gridW, gridH, grid };
+    }
+
+    // =========================================================================
+    // 5. Stage 2 — 물리 480×480 CO5300 AMOLED(R60) Canvas 투영 렌더러
+    // =========================================================================
+    const BOX_SIZE = 480;
+    const R60_RADIUS = 60;
+    const SAFE_AREA_SIZE = 360;
+
+    const canvas = document.getElementById("preview-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const ui = {
+      panel: document.getElementById("side-panel"),
+      btnTogglePanel: document.getElementById("btn-toggle-panel"),
+      selectPreset: document.getElementById("select-preset"),
+      btnOpenFile: document.getElementById("btn-open-file"),
+      btnSaveFile: document.getElementById("btn-save-file"),
+      fileInput: document.getElementById("file-input"),
+      btnPlay: document.getElementById("btn-play"),
+      btnStepBack: document.getElementById("btn-step-back"),
+      btnStepFwd: document.getElementById("btn-step-fwd"),
+      btnReset: document.getElementById("btn-reset"),
+      sliderFps: document.getElementById("slider-fps"),
+      labelFps: document.getElementById("label-fps"),
+      badgeTick: document.getElementById("badge-tick"),
+      statGrid: document.getElementById("stat-grid"),
+      statCell: document.getElementById("stat-cell"),
+      statSize: document.getElementById("stat-size"),
+      selectTheme: document.getElementById("select-theme"),
+      selectDotShape: document.getElementById("select-dot-shape"),
+      chkR60Mask: document.getElementById("chk-r60-mask"),
+      chkSafeGuide: document.getElementById("chk-safe-guide"),
+      chkFullBleed: document.getElementById("chk-full-bleed"),
+      chkPixelExact: document.getElementById("chk-pixel-exact"),
+      chkClockEnabled: document.getElementById("chk-clock-enabled"),
+      selectClockPos: document.getElementById("select-clock-pos"),
+      selectClockSize: document.getElementById("select-clock-size"),
+      selectClockBg: document.getElementById("select-clock-bg"),
+      selectClockFrame: document.getElementById("select-clock-frame"),
+      selectClockFormat: document.getElementById("select-clock-format"),
+      selectClockLang: document.getElementById("select-clock-lang"),
+      inputClockTimeFmt: document.getElementById("input-clock-time-fmt"),
+      inputClockDateFmt: document.getElementById("input-clock-date-fmt"),
+      chkClockBlink: document.getElementById("chk-clock-blink"),
+      chkClockDate: document.getElementById("chk-clock-date"),
+      chkClockWeekday: document.getElementById("chk-clock-weekday"),
+      clockFmtChips: Array.from(document.querySelectorAll(".clock-fmt-chip")),
+      jsonEditor: document.getElementById("json-editor"),
+      btnFormatJson: document.getElementById("btn-format-json"),
+      btnApplyJson: document.getElementById("btn-apply-json"),
+      statusBox: document.getElementById("status-box"),
+      dropOverlay: document.getElementById("drop-overlay"),
+    };
+
+    const appState = {
+      scene: null,
+      tick: 0,
+      playing: true,
+      fpsOverride: null,
+      lastFrameTime: 0,
+      lastClockRenderTime: 0,
+      accumMs: 0,
+      panelCollapsed: false,
+    };
+
+    // =========================================================================
+    // 5-B. 내장 5×7 ASCII + 8×9 한글 요일 픽셀 폰트 & 시계 오버레이 렌더러
+    //      (단말 C 엔진 anidot_engine.c에 FreeType 없이 1:1 이식 가능)
+    // =========================================================================
+    const FONT_5X7 = {
+      "0": ["01110","10001","10011","10101","11001","10001","01110"],
+      "1": ["00100","01100","00100","00100","00100","00100","01110"],
+      "2": ["01110","10001","00001","00110","01000","10000","11111"],
+      "3": ["11110","00001","00001","01110","00001","00001","11110"],
+      "4": ["00010","00110","01010","10010","11111","00010","00010"],
+      "5": ["11111","10000","11110","00001","00001","10001","01110"],
+      "6": ["01110","10000","11110","10001","10001","10001","01110"],
+      "7": ["11111","00001","00010","00100","01000","01000","01000"],
+      "8": ["01110","10001","10001","01110","10001","10001","01110"],
+      "9": ["01110","10001","10001","01111","00001","00010","01100"],
+      ":": ["000","000","010","000","010","000","000"],
+      ".": ["000","000","000","000","000","010","010"],
+      "/": ["00001","00010","00010","00100","01000","01000","10000"],
+      "-": ["00000","00000","00000","11111","00000","00000","00000"],
+      " ": ["000","000","000","000","000","000","000"],
+      "A": ["01110","10001","10001","11111","10001","10001","10001"],
+      "B": ["11110","10001","10001","11110","10001","10001","11110"],
+      "C": ["01110","10001","10000","10000","10000","10001","01110"],
+      "D": ["11100","10010","10001","10001","10001","10010","11100"],
+      "E": ["11111","10000","10000","11110","10000","10000","11111"],
+      "F": ["11111","10000","10000","11110","10000","10000","10000"],
+      "G": ["01110","10001","10000","10111","10001","10001","01110"],
+      "H": ["10001","10001","10001","11111","10001","10001","10001"],
+      "I": ["01110","00100","00100","00100","00100","00100","01110"],
+      "J": ["00111","00010","00010","00010","10010","10010","01100"],
+      "K": ["10001","10010","10100","11000","10100","10010","10001"],
+      "L": ["10000","10000","10000","10000","10000","10000","11111"],
+      "M": ["10001","11011","10101","10101","10001","10001","10001"],
+      "N": ["10001","11001","10101","10011","10001","10001","10001"],
+      "O": ["01110","10001","10001","10001","10001","10001","01110"],
+      "P": ["11110","10001","10001","11110","10000","10000","10000"],
+      "Q": ["01110","10001","10001","10001","10101","10010","01101"],
+      "R": ["11110","10001","10001","11110","10100","10010","10001"],
+      "S": ["01111","10000","10000","01110","00001","00001","11110"],
+      "T": ["11111","00100","00100","00100","00100","00100","00100"],
+      "U": ["10001","10001","10001","10001","10001","10001","01110"],
+      "V": ["10001","10001","10001","10001","10001","01010","00100"],
+      "W": ["10001","10001","10001","10101","10101","11011","10001"],
+      "X": ["10001","10001","01010","00100","01010","10001","10001"],
+      "Y": ["10001","10001","01010","00100","00100","00100","00100"],
+      "Z": ["11111","00001","00010","00100","01000","10000","11111"],
+    };
+
+    const FONT_KO_WEEKDAY = {
+      "일": ["01110010","10001010","01110010","00000000","01111110","00000010","01111110","01000000","01111110"],
+      "월": ["01100010","10010110","11111010","00100010","01111110","00000010","01111110","01000000","01111110"],
+      "화": ["00100010","11111010","01010010","01110011","00100010","11111010","00000010","00000010","00000000"],
+      "수": ["00011000","00100100","01000010","10000001","00000000","11111111","00011000","00011000","00011000"],
+      "목": ["01111110","01000010","01111110","00001000","11111111","00000000","01111110","00000010","00000010"],
+      "금": ["01111110","00000010","00000100","00000000","11111111","00000000","01111110","01000010","01111110"],
+      "토": ["01111110","01000000","01111110","01000000","01111110","00001000","00001000","11111111","00000000"],
+    };
+
+    const WEEKDAYS_EN = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+    function pad2(n) {
+      return String(n).padStart(2, "0");
+    }
+
+    function formatClockString(date, template, formatMode) {
+      const h24 = date.getHours();
+      const h12 = h24 % 12 === 0 ? 12 : h24 % 12;
+      const ampm = h24 < 12 ? "AM" : "PM";
+      const mins = date.getMinutes();
+      const secs = date.getSeconds();
+      const year = date.getFullYear();
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+
+      // 포맷 문자열이 12h/24h 선택과 호환되도록 토큰 치환
+      const tokenMap = {
+        YYYY: String(year),
+        YY: String(year).slice(-2),
+        MM: pad2(month),
+        M: String(month),
+        DD: pad2(day),
+        D: String(day),
+        HH: formatMode === "12h" && !template.includes("hh") && !template.includes("h") ? pad2(h12) : pad2(h24),
+        H: formatMode === "12h" && !template.includes("hh") && !template.includes("h") ? String(h12) : String(h24),
+        hh: pad2(h12),
+        h: String(h12),
+        mm: pad2(mins),
+        m: String(mins),
+        ss: pad2(secs),
+        s: String(secs),
+        A: ampm,
+        a: ampm,
+      };
+
+      return template.replace(/YYYY|YY|MM|M|DD|D|HH|H|hh|h|mm|m|ss|s|A|a/g, (tok) => tokenMap[tok] ?? tok);
+    }
+
+    function getGlyph(ch) {
+      if (FONT_KO_WEEKDAY[ch]) {
+        return { rows: FONT_KO_WEEKDAY[ch], w: 8, h: 9, isKo: true };
+      }
+      const upper = ch.toUpperCase();
+      const rows = FONT_5X7[upper] || FONT_5X7[" "];
+      return { rows, w: rows[0].length, h: 7, isKo: false };
+    }
+
+    function measurePixelText(text, scale) {
+      let width = 0;
+      let maxH = 7 * scale;
+      const gap = Math.max(1, scale);
+      for (let i = 0; i < text.length; i++) {
+        const g = getGlyph(text[i]);
+        width += g.w * scale;
+        if (i < text.length - 1) width += gap;
+        if (g.h * scale > maxH) maxH = g.h * scale;
+      }
+      return { width, height: maxH };
+    }
+
+    function drawPixelText(context, text, startX, startY, scale, color, hideColon, shadowColor) {
+      let cursorX = startX;
+      const gap = Math.max(1, scale);
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const g = getGlyph(ch);
+        const yOff = g.isKo ? -Math.floor(scale) : 0;
+        if (!(hideColon && ch === ":")) {
+          if (shadowColor) {
+            context.fillStyle = shadowColor;
+            for (let r = 0; r < g.h; r++) {
+              const row = g.rows[r];
+              for (let c = 0; c < g.w; c++) {
+                if (row[c] === "1") {
+                  context.fillRect(
+                    cursorX + c * scale + 1,
+                    startY + yOff + r * scale + 1,
+                    scale,
+                    scale
+                  );
+                }
+              }
+            }
+          }
+          context.fillStyle = color;
+          for (let r = 0; r < g.h; r++) {
+            const row = g.rows[r];
+            for (let c = 0; c < g.w; c++) {
+              if (row[c] === "1") {
+                context.fillRect(
+                  cursorX + c * scale,
+                  startY + yOff + r * scale,
+                  scale,
+                  scale
+                );
+              }
+            }
+          }
+        }
+        cursorX += g.w * scale + gap;
+      }
+    }
+
+    function hexToRgba(hex, alpha) {
+      const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+      if (!m) return `rgba(10, 14, 23, ${alpha})`;
+      const v = parseInt(m[1], 16);
+      const r = (v >> 16) & 255;
+      const g = (v >> 8) & 255;
+      const b = v & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function resolveClockPalette(style, clockCfg) {
+      let defaultBg = "#0A0E17";
+      let defaultText = "#F8FAFC";
+      let defaultAccent = "#38BDF8";
+
+      if (style.themeKey === "lcd_classic") {
+        defaultBg = "#8BAC0F";
+        defaultText = "#0F380F";
+        defaultAccent = "#306230";
+      } else if (style.themeKey === "lcd_ice") {
+        defaultBg = "#A5C4C7";
+        defaultText = "#0F2937";
+        defaultAccent = "#1E607A";
+      } else if (style.themeKey === "oled_neon") {
+        defaultBg = "#090B14";
+        defaultText = "#F8FAFC";
+        defaultAccent = "#FACC15";
+      }
+
+      return {
+        bgHex: clockCfg.bg_color || defaultBg,
+        textColor: clockCfg.text_color || defaultText,
+        accentColor: clockCfg.accent_color || defaultAccent,
+      };
+    }
+
+    function drawChamferPath(context, x, y, w, h, cut) {
+      context.beginPath();
+      context.moveTo(x + cut, y);
+      context.lineTo(x + w - cut, y);
+      context.lineTo(x + w, y + cut);
+      context.lineTo(x + w, y + h - cut);
+      context.lineTo(x + w - cut, y + h);
+      context.lineTo(x + cut, y + h);
+      context.lineTo(x, y + h - cut);
+      context.lineTo(x, y + cut);
+      context.closePath();
+    }
+
+    function renderClockOverlay(context, box, style, rawClock, nowDate) {
+      const ck = normalizeClockConfig(rawClock);
+      if (!ck.enabled) return;
+
+      const timeStr = formatClockString(nowDate, ck.time_format, ck.format);
+      const metaParts = [];
+      if (ck.show_date) {
+        metaParts.push(formatClockString(nowDate, ck.date_format, ck.format));
+      }
+      if (ck.show_weekday) {
+        const wd = ck.weekday_lang === "ko"
+          ? WEEKDAYS_KO[nowDate.getDay()]
+          : WEEKDAYS_EN[nowDate.getDay()];
+        metaParts.push(wd);
+      }
+      const metaStr = metaParts.join(" ");
+
+      const sizeSpecs = {
+        sm: { mainScale: 3, metaScale: 2, padX: 11, padY: 8, lineGap: 7 },
+        md: { mainScale: 4, metaScale: 2, padX: 14, padY: 10, lineGap: 9 },
+        lg: { mainScale: 6, metaScale: 3, padX: 18, padY: 13, lineGap: 11 },
+      };
+      const spec = { ...(sizeSpecs[ck.size] || sizeSpecs.md) };
+
+      // 긴 포맷(예: "A hh:mm:ss" + lg)이 480 R60 안전 폭(424px)을 넘지 않도록 자동 스케일 보정
+      const maxBoxW = BOX_SIZE - 56;
+      while (spec.mainScale > 2) {
+        const tm = measurePixelText(timeStr, spec.mainScale);
+        const mm = metaStr ? measurePixelText(metaStr, spec.metaScale) : { width: 0, height: 0 };
+        const candidateW = Math.max(tm.width, mm.width) + spec.padX * 2;
+        if (candidateW <= maxBoxW) break;
+        spec.mainScale -= 1;
+        spec.metaScale = Math.max(1, Math.min(spec.metaScale, spec.mainScale - 1));
+      }
+
+      const timeMetrics = measurePixelText(timeStr, spec.mainScale);
+      const metaMetrics = metaStr ? measurePixelText(metaStr, spec.metaScale) : { width: 0, height: 0 };
+      const contentW = Math.max(timeMetrics.width, metaMetrics.width);
+      const contentH = timeMetrics.height + (metaStr ? spec.lineGap + metaMetrics.height : 0);
+
+      const rectW = contentW + spec.padX * 2;
+      const rectH = contentH + spec.padY * 2;
+
+      // R60 안전 인셋(28px): 네 모서리 대각선이 R60 물리 원호 안쪽에 확실히 위치하도록 배치
+      const SAFE_MARGIN = 28;
+      let rx = box.x + Math.floor((BOX_SIZE - rectW) / 2);
+      let ry = box.y + Math.floor((BOX_SIZE - rectH) / 2);
+
+      if (ck.position === "1h") {
+        rx = box.x + BOX_SIZE - SAFE_MARGIN - rectW;
+        ry = box.y + SAFE_MARGIN;
+      } else if (ck.position === "5h") {
+        rx = box.x + BOX_SIZE - SAFE_MARGIN - rectW;
+        ry = box.y + BOX_SIZE - SAFE_MARGIN - rectH;
+      } else if (ck.position === "7h") {
+        rx = box.x + SAFE_MARGIN;
+        ry = box.y + BOX_SIZE - SAFE_MARGIN - rectH;
+      } else if (ck.position === "11h") {
+        rx = box.x + SAFE_MARGIN;
+        ry = box.y + SAFE_MARGIN;
+      }
+
+      // 최종 R60 경계 클램핑
+      rx = Math.max(box.x + SAFE_MARGIN, Math.min(box.x + BOX_SIZE - SAFE_MARGIN - rectW, rx));
+      ry = Math.max(box.y + SAFE_MARGIN, Math.min(box.y + BOX_SIZE - SAFE_MARGIN - rectH, ry));
+
+      const pal = resolveClockPalette(style, ck);
+      const cut = ck.frame === "style_1" ? Math.min(10, Math.floor(rectH * 0.22)) : 0;
+
+      context.save();
+
+      // 1) 배경 (불투명 / 반투명 / 투명)
+      if (ck.background !== "transparent") {
+        const alpha = ck.background === "opaque" ? 1.0 : 0.64;
+        context.fillStyle = hexToRgba(pal.bgHex, alpha);
+        if (ck.frame === "style_1") {
+          drawChamferPath(context, rx, ry, rectW, rectH, cut);
+          context.fill();
+        } else {
+          context.fillRect(rx, ry, rectW, rectH);
+        }
+      }
+
+      // 2) 프레임 (none / style_1 / style_2 / style_3)
+      if (ck.frame === "style_1") {
+        // STYLE 1: G-Shock / Baby-G 8각 챔퍼 이중 베젤
+        context.strokeStyle = pal.accentColor;
+        context.lineWidth = 2;
+        drawChamferPath(context, rx + 1, ry + 1, rectW - 2, rectH - 2, cut);
+        context.stroke();
+
+        context.strokeStyle = hexToRgba(pal.textColor, 0.45);
+        context.lineWidth = 1;
+        drawChamferPath(context, rx + 4.5, ry + 4.5, rectW - 9, rectH - 9, Math.max(3, cut - 2));
+        context.stroke();
+      } else if (ck.frame === "style_2") {
+        // STYLE 2: 레트로 픽셀 이중 테두리 + 코너 도트 스터드
+        context.strokeStyle = pal.textColor;
+        context.lineWidth = 2;
+        context.strokeRect(rx + 1, ry + 1, rectW - 2, rectH - 2);
+
+        context.strokeStyle = pal.accentColor;
+        context.lineWidth = 1;
+        context.strokeRect(rx + 4.5, ry + 4.5, rectW - 9, rectH - 9);
+
+        context.fillStyle = pal.accentColor;
+        const s = 3;
+        context.fillRect(rx + 3, ry + 3, s, s);
+        context.fillRect(rx + rectW - 3 - s, ry + 3, s, s);
+        context.fillRect(rx + 3, ry + rectH - 3 - s, s, s);
+        context.fillRect(rx + rectW - 3 - s, ry + rectH - 3 - s, s, s);
+      } else if (ck.frame === "style_3") {
+        // STYLE 3: HUD 4모서리 코너 브래킷 + 상/하단 악센트 헤어라인
+        const arm = Math.min(14, Math.floor(Math.min(rectW, rectH) * 0.34));
+        context.strokeStyle = pal.accentColor;
+        context.lineWidth = 2;
+        context.beginPath();
+        // 좌상
+        context.moveTo(rx + 1, ry + arm);
+        context.lineTo(rx + 1, ry + 1);
+        context.lineTo(rx + arm, ry + 1);
+        // 우상
+        context.moveTo(rx + rectW - arm, ry + 1);
+        context.lineTo(rx + rectW - 1, ry + 1);
+        context.lineTo(rx + rectW - 1, ry + arm);
+        // 좌하
+        context.moveTo(rx + 1, ry + rectH - arm);
+        context.lineTo(rx + 1, ry + rectH - 1);
+        context.lineTo(rx + arm, ry + rectH - 1);
+        // 우하
+        context.moveTo(rx + rectW - arm, ry + rectH - 1);
+        context.lineTo(rx + rectW - 1, ry + rectH - 1);
+        context.lineTo(rx + rectW - 1, ry + rectH - arm);
+        context.stroke();
+
+        context.fillStyle = hexToRgba(pal.accentColor, 0.45);
+        context.fillRect(rx + arm + 4, ry + 1, Math.max(0, rectW - (arm + 4) * 2), 1);
+        context.fillRect(rx + arm + 4, ry + rectH - 2, Math.max(0, rectW - (arm + 4) * 2), 1);
+      }
+
+      // 3) 텍스트 렌더링 (콜론 1초 점멸: 500ms ON / 500ms OFF)
+      const hideColon = ck.blink_colon && (Math.floor(nowDate.getTime() / 500) % 2 === 1);
+      const textShadow = !ui.chkPixelExact.checked && (ck.background === "transparent" || style.themeKey === "color_matrix")
+        ? "rgba(0, 0, 0, 0.55)"
+        : null;
+
+      let curY = ry + spec.padY;
+
+      if (metaStr) {
+        const metaX = rx + Math.floor((rectW - metaMetrics.width) / 2);
+        drawPixelText(context, metaStr, metaX, curY, spec.metaScale, pal.accentColor, false, textShadow);
+        curY += metaMetrics.height + spec.lineGap;
+      }
+
+      const timeX = rx + Math.floor((rectW - timeMetrics.width) / 2);
+      drawPixelText(context, timeStr, timeX, curY, spec.mainScale, pal.textColor, hideColon, textShadow);
+
+      context.restore();
+    }
+
+    function resolveVisualStyle(scene) {
+      const themeKey = ui.selectTheme.value === "json"
+        ? (scene.canvas.theme || "lcd_classic")
+        : ui.selectTheme.value;
+      const preset = THEME_PRESETS[themeKey] || THEME_PRESETS.lcd_classic;
+
+      const useJsonColors = ui.selectTheme.value === "json";
+      const bgColor = useJsonColors && scene.canvas.bg_color ? scene.canvas.bg_color : preset.bg_color;
+      const offDotColor = useJsonColors && scene.canvas.off_dot_color ? scene.canvas.off_dot_color : preset.off_dot_color;
+      const dotShape = ui.selectDotShape.value === "json"
+        ? (scene.canvas.dot_shape || "square")
+        : ui.selectDotShape.value;
+
+      return {
+        themeKey,
+        bgColor,
+        offDotColor,
+        bezelColor: preset.bezel_color,
+        shadow: preset.shadow && !ui.chkPixelExact.checked,
+        glow: preset.glow && !ui.chkPixelExact.checked,
+        dotShape,
+      };
+    }
+
+    function drawSingleDot(context, x, y, size, shape, color) {
+      context.fillStyle = color;
+      if (shape === "round") {
+        const r = size / 2;
+        context.beginPath();
+        context.arc(x + r, y + r, r, 0, Math.PI * 2);
+        context.fill();
+      } else if (shape === "lcd_segment") {
+        const radius = Math.max(1, Math.floor(size * 0.22));
+        context.beginPath();
+        context.roundRect(x, y, size, size, radius);
+        context.fill();
+      } else {
+        context.fillRect(x, y, size, size);
+      }
+    }
+
+    function getBoxRect(viewWidth, viewHeight) {
+      const panelOffset = appState.panelCollapsed
+        ? 0
+        : Math.min(390, Math.max(0, viewWidth - 520));
+      const usableW = viewWidth - panelOffset;
+      return {
+        x: Math.floor((usableW - BOX_SIZE) / 2),
+        y: Math.floor((viewHeight - BOX_SIZE) / 2),
+        width: BOX_SIZE,
+        height: BOX_SIZE,
+      };
+    }
+
+    function renderFrame() {
+      if (!appState.scene) return;
+
       const dpr = window.devicePixelRatio || 1;
       const viewWidth = window.innerWidth;
       const viewHeight = window.innerHeight;
@@ -54,34 +3437,472 @@
       canvas.height = Math.floor(viewHeight * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // 전체 캔버스 배경
-      ctx.fillStyle = "#111318";
+      // 전체 뷰포트 배경
+      ctx.fillStyle = "#0d1016";
       ctx.fillRect(0, 0, viewWidth, viewHeight);
 
-      // 중앙 480 × 480 박스 (ESP-Mosaico 디스플레이 기준 영역)
       const box = getBoxRect(viewWidth, viewHeight);
+      const style = resolveVisualStyle(appState.scene);
+      const { gridW, gridH, grid } = evaluateScene(appState.scene, appState.tick);
 
-      ctx.fillStyle = "#000000";
+      // 480×480 디스플레이 영역 클리핑 (R60 마스크 토글)
+      ctx.save();
+      ctx.beginPath();
+      if (ui.chkR60Mask.checked) {
+        ctx.roundRect(box.x, box.y, box.width, box.height, R60_RADIUS);
+      } else {
+        ctx.rect(box.x, box.y, box.width, box.height);
+      }
+      ctx.clip();
+
+      // 디스플레이 배경 채우기
+      ctx.fillStyle = style.bgColor;
       ctx.fillRect(box.x, box.y, box.width, box.height);
 
-      ctx.strokeStyle = "#4b5563";
-      ctx.lineWidth = 1;
-      ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.width - 1, box.height - 1);
+      // 논리 그리드 투영 크기 계산 (정수 셀 크기 유지)
+      const targetSpan = ui.chkFullBleed.checked ? BOX_SIZE : SAFE_AREA_SIZE;
+      const cellSize = Math.max(4, Math.floor(targetSpan / Math.max(gridW, gridH)));
+      const defaultGap = Math.max(1, Math.floor(cellSize * 0.18));
+      const gap = Number.isInteger(appState.scene.canvas.gap)
+        ? Math.min(cellSize - 2, Math.max(0, appState.scene.canvas.gap))
+        : defaultGap;
+      const dotSize = Math.max(2, cellSize - gap);
 
-      // 상단 크기 라벨
-      ctx.fillStyle = "#9ca3af";
+      const matrixW = gridW * cellSize - gap;
+      const matrixH = gridH * cellSize - gap;
+      const originX = box.x + Math.floor((BOX_SIZE - matrixW) / 2);
+      const originY = box.y + Math.floor((BOX_SIZE - matrixH) / 2);
+
+      ui.statGrid.textContent = `${gridW}×${gridH}`;
+      ui.statCell.textContent = `${cellSize} / ${dotSize}px`;
+
+      // LCD Classic 감성용 미세 내부 프레임 (Safe Inset 모드일 때)
+      if (!ui.chkFullBleed.checked && style.themeKey.startsWith("lcd_")) {
+        ctx.strokeStyle = style.bezelColor;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(originX - 10, originY - 10, matrixW + 20, matrixH + 20);
+      }
+
+      // Pass 1: 꺼진 도트(고스트 격자)
+      for (let gy = 0; gy < gridH; gy++) {
+        for (let gx = 0; gx < gridW; gx++) {
+          const px = originX + gx * cellSize;
+          const py = originY + gy * cellSize;
+          drawSingleDot(ctx, px, py, dotSize, style.dotShape, style.offDotColor);
+        }
+      }
+
+      // Pass 2: 켜진 도트 (LCD 그림자 / OLED 네온 글로우)
+      for (let gy = 0; gy < gridH; gy++) {
+        for (let gx = 0; gx < gridW; gx++) {
+          const color = grid[gy * gridW + gx];
+          if (!color) continue;
+
+          const px = originX + gx * cellSize;
+          const py = originY + gy * cellSize;
+
+          if (style.shadow) {
+            const shadowOffset = dotSize >= 10 ? 2 : 1;
+            drawSingleDot(ctx, px + shadowOffset, py + shadowOffset, dotSize, style.dotShape, "rgba(0, 0, 0, 0.18)");
+          }
+
+          if (style.glow) {
+            ctx.save();
+            ctx.shadowColor = color;
+            ctx.shadowBlur = Math.max(4, Math.floor(dotSize * 0.65));
+            drawSingleDot(ctx, px, py, dotSize, style.dotShape, color);
+            ctx.restore();
+          } else {
+            drawSingleDot(ctx, px, py, dotSize, style.dotShape, color);
+          }
+        }
+      }
+
+      // Pass 3: 시계 오버레이 (JSON clock 규약 기반)
+      if (appState.scene.clock) {
+        renderClockOverlay(ctx, box, style, appState.scene.clock, new Date());
+      }
+
+      // R60 안전 영역 가이드 오버레이 (토글)
+      if (ui.chkSafeGuide.checked) {
+        const safeOffset = Math.floor((BOX_SIZE - SAFE_AREA_SIZE) / 2);
+        ctx.save();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.setLineDash([5, 4]);
+        ctx.strokeRect(
+          box.x + safeOffset + 0.5,
+          box.y + safeOffset + 0.5,
+          SAFE_AREA_SIZE - 1,
+          SAFE_AREA_SIZE - 1
+        );
+        ctx.restore();
+      }
+
+      ctx.restore();
+
+      // 외곽 480×480 물리 베젤 테두리
+      ctx.save();
+      ctx.beginPath();
+      if (ui.chkR60Mask.checked) {
+        ctx.roundRect(box.x + 0.5, box.y + 0.5, box.width - 1, box.height - 1, R60_RADIUS);
+      } else {
+        ctx.rect(box.x + 0.5, box.y + 0.5, box.width - 1, box.height - 1);
+      }
+      ctx.strokeStyle = "#4b5563";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.restore();
+
+      // 상단 메타 라벨
+      ctx.fillStyle = "#94a3b8";
       ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "bottom";
-      ctx.fillText(
-        `${BOX_WIDTH} × ${BOX_HEIGHT}`,
-        box.x + box.width / 2,
-        box.y - 8
-      );
+      const titleText = `${appState.scene.name || appState.scene.id} · ${BOX_SIZE}×${BOX_SIZE}${ui.chkR60Mask.checked ? " (R60)" : ""} · ${gridW}×${gridH} · tick ${appState.tick}`;
+      ctx.fillText(titleText, box.x + box.width / 2, box.y - 10);
+
+      ui.badgeTick.textContent = `tick ${appState.tick}`;
     }
 
-    window.addEventListener("resize", render);
-    render();
+    // =========================================================================
+    // 6. 상태 반영, JSON 로드 및 애니메이션 루프
+    // =========================================================================
+    function getActiveFps() {
+      if (appState.fpsOverride !== null) return appState.fpsOverride;
+      return (appState.scene && appState.scene.canvas && appState.scene.canvas.fps) || 12;
+    }
+
+    function updateFpsLabel() {
+      const fps = getActiveFps();
+      ui.sliderFps.value = String(Math.min(30, Math.max(1, Math.round(fps))));
+      ui.labelFps.textContent = appState.fpsOverride === null ? `${fps} (JSON)` : `${fps} (수동)`;
+    }
+
+    function setStatus(kind, lines) {
+      ui.statusBox.className = `status-box ${kind}`;
+      ui.statusBox.textContent = Array.isArray(lines) ? lines.join("\n") : lines;
+    }
+
+    function applyJsonText(rawText, resetTick = true) {
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (err) {
+        setStatus("err", `JSON 파싱 오류: ${err.message}`);
+        return false;
+      }
+
+      const byteLen = new TextEncoder().encode(JSON.stringify(parsed)).length;
+      ui.statSize.textContent = `${byteLen.toLocaleString()} B`;
+
+      const result = validateScene(parsed, byteLen);
+      if (!result.ok) {
+        setStatus("err", ["스키마 오류:", ...result.errors.map((e) => `• ${e}`)]);
+        return false;
+      }
+
+      appState.scene = parsed;
+      syncClockUiFromScene(parsed);
+      if (resetTick) {
+        appState.tick = 0;
+        appState.accumMs = 0;
+      }
+      appState.fpsOverride = null;
+      updateFpsLabel();
+
+      if (result.warnings.length > 0) {
+        setStatus("warn", ["적용 완료 (경고 있음):", ...result.warnings.map((w) => `• ${w}`)]);
+      } else {
+        setStatus(
+          "ok",
+          `적용 완료 — objects ${parsed.objects.length}개, actors ${parsed.actors.length}개 (${byteLen} B / 상한 ${MCU_LIMITS.MAX_JSON_BYTES} B)`
+        );
+      }
+
+      renderFrame();
+      return true;
+    }
+
+    function loadPresetByIndex(index) {
+      const preset = BUILTIN_PRESETS[index] || BUILTIN_PRESETS[0];
+      ui.chkFullBleed.checked = Boolean(preset.scene.canvas && preset.scene.canvas.full_bleed);
+      const formatted = JSON.stringify(preset.scene, null, 2);
+      ui.jsonEditor.value = formatted;
+      applyJsonText(formatted, true);
+    }
+
+    function togglePlay() {
+      appState.playing = !appState.playing;
+      ui.btnPlay.textContent = appState.playing ? "일시정지" : "재생";
+    }
+
+    function stepTick(delta) {
+      appState.playing = false;
+      ui.btnPlay.textContent = "재생";
+      appState.tick = Math.max(0, appState.tick + delta);
+      renderFrame();
+    }
+
+    function togglePanel() {
+      appState.panelCollapsed = !appState.panelCollapsed;
+      ui.panel.classList.toggle("collapsed", appState.panelCollapsed);
+      ui.btnTogglePanel.textContent = appState.panelCollapsed ? "패널 열기" : "패널 접기";
+      renderFrame();
+    }
+
+    function syncClockUiFromScene(scene) {
+      const ck = normalizeClockConfig(scene && scene.clock);
+      ui.chkClockEnabled.checked = ck.enabled;
+      ui.selectClockPos.value = ck.position;
+      ui.selectClockSize.value = ck.size;
+      ui.selectClockBg.value = ck.background;
+      ui.selectClockFrame.value = ck.frame;
+      ui.selectClockFormat.value = ck.format;
+      ui.selectClockLang.value = ck.weekday_lang;
+      ui.inputClockTimeFmt.value = ck.time_format;
+      ui.inputClockDateFmt.value = ck.date_format;
+      ui.chkClockBlink.checked = ck.blink_colon;
+      ui.chkClockDate.checked = ck.show_date;
+      ui.chkClockWeekday.checked = ck.show_weekday;
+    }
+
+    function updateSceneClockFromUi() {
+      if (!appState.scene) return;
+      const existing = appState.scene.clock && typeof appState.scene.clock === "object"
+        ? appState.scene.clock
+        : {};
+      const nextClock = {
+        enabled: ui.chkClockEnabled.checked,
+        position: ui.selectClockPos.value,
+        size: ui.selectClockSize.value,
+        background: ui.selectClockBg.value,
+        frame: ui.selectClockFrame.value,
+        format: ui.selectClockFormat.value,
+        time_format: ui.inputClockTimeFmt.value.trim() || (ui.selectClockFormat.value === "12h" ? "A hh:mm" : "HH:mm"),
+        show_weekday: ui.chkClockWeekday.checked,
+        weekday_lang: ui.selectClockLang.value,
+        show_date: ui.chkClockDate.checked,
+        date_format: ui.inputClockDateFmt.value.trim() || "MM/DD",
+        blink_colon: ui.chkClockBlink.checked,
+      };
+      if (typeof existing.bg_color === "string") nextClock.bg_color = existing.bg_color;
+      if (typeof existing.text_color === "string") nextClock.text_color = existing.text_color;
+      if (typeof existing.accent_color === "string") nextClock.accent_color = existing.accent_color;
+
+      appState.scene.clock = nextClock;
+      const formatted = JSON.stringify(appState.scene, null, 2);
+      ui.jsonEditor.value = formatted;
+      const byteLen = new TextEncoder().encode(JSON.stringify(appState.scene)).length;
+      ui.statSize.textContent = `${byteLen.toLocaleString()} B`;
+      renderFrame();
+    }
+
+    function animationLoop(now) {
+      if (!appState.lastFrameTime) appState.lastFrameTime = now;
+      const dt = Math.min(200, now - appState.lastFrameTime);
+      appState.lastFrameTime = now;
+
+      let needsRender = false;
+      if (appState.playing && appState.scene) {
+        const frameDuration = 1000 / getActiveFps();
+        appState.accumMs += dt;
+        while (appState.accumMs >= frameDuration) {
+          appState.accumMs -= frameDuration;
+          appState.tick += 1;
+          needsRender = true;
+        }
+      }
+
+      // 시계가 활성화된 경우 일시정지/저FPS 중에도 초·콜론 점멸을 250ms 주기로 갱신
+      if (!needsRender && appState.scene && appState.scene.clock && appState.scene.clock.enabled) {
+        if (now - appState.lastClockRenderTime >= 250) {
+          needsRender = true;
+        }
+      }
+
+      if (needsRender) {
+        appState.lastClockRenderTime = now;
+        renderFrame();
+      }
+
+      requestAnimationFrame(animationLoop);
+    }
+
+    // =========================================================================
+    // 7. 이벤트 바인딩 및 초기화
+    // =========================================================================
+    BUILTIN_PRESETS.forEach((p, idx) => {
+      const opt = document.createElement("option");
+      opt.value = String(idx);
+      opt.textContent = p.label;
+      ui.selectPreset.appendChild(opt);
+    });
+
+    ui.selectPreset.addEventListener("change", () => {
+      loadPresetByIndex(Number(ui.selectPreset.value));
+    });
+
+    ui.btnTogglePanel.addEventListener("click", togglePanel);
+    ui.btnPlay.addEventListener("click", togglePlay);
+    ui.btnStepBack.addEventListener("click", () => stepTick(-1));
+    ui.btnStepFwd.addEventListener("click", () => stepTick(1));
+    ui.btnReset.addEventListener("click", () => {
+      appState.tick = 0;
+      appState.accumMs = 0;
+      renderFrame();
+    });
+
+    ui.sliderFps.addEventListener("input", () => {
+      appState.fpsOverride = Number(ui.sliderFps.value);
+      updateFpsLabel();
+    });
+
+    [
+      ui.selectTheme,
+      ui.selectDotShape,
+      ui.chkR60Mask,
+      ui.chkSafeGuide,
+      ui.chkFullBleed,
+      ui.chkPixelExact,
+    ].forEach((el) => el.addEventListener("change", renderFrame));
+
+    // 시계 오버레이 UI ↔ JSON 양방향 연동
+    ui.selectClockFormat.addEventListener("change", () => {
+      const cur = ui.inputClockTimeFmt.value.trim();
+      const hasSec = cur.includes("ss");
+      if (ui.selectClockFormat.value === "12h") {
+        ui.inputClockTimeFmt.value = hasSec ? "A hh:mm:ss" : "A hh:mm";
+      } else {
+        ui.inputClockTimeFmt.value = hasSec ? "HH:mm:ss" : "HH:mm";
+      }
+      updateSceneClockFromUi();
+    });
+
+    [
+      ui.chkClockEnabled,
+      ui.selectClockPos,
+      ui.selectClockSize,
+      ui.selectClockBg,
+      ui.selectClockFrame,
+      ui.selectClockLang,
+      ui.chkClockBlink,
+      ui.chkClockDate,
+      ui.chkClockWeekday,
+    ].forEach((el) => el.addEventListener("change", updateSceneClockFromUi));
+
+    [ui.inputClockTimeFmt, ui.inputClockDateFmt].forEach((el) => {
+      el.addEventListener("input", updateSceneClockFromUi);
+    });
+
+    ui.clockFmtChips.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.selectClockFormat.value = btn.dataset.mode || "24h";
+        ui.inputClockTimeFmt.value = btn.dataset.fmt || "HH:mm";
+        updateSceneClockFromUi();
+      });
+    });
+
+    ui.btnApplyJson.addEventListener("click", () => {
+      applyJsonText(ui.jsonEditor.value, true);
+    });
+
+    ui.btnFormatJson.addEventListener("click", () => {
+      try {
+        const parsed = JSON.parse(ui.jsonEditor.value);
+        ui.jsonEditor.value = JSON.stringify(parsed, null, 2);
+      } catch (err) {
+        setStatus("err", `정렬 실패 (JSON 문법 오류): ${err.message}`);
+      }
+    });
+
+    // 로컬 JSON 파일 열기 / 저장 (file:// 안전)
+    ui.btnOpenFile.addEventListener("click", () => ui.fileInput.click());
+    ui.fileInput.addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        ui.jsonEditor.value = String(reader.result || "");
+        applyJsonText(ui.jsonEditor.value, true);
+      };
+      reader.readAsText(file, "utf-8");
+      ui.fileInput.value = "";
+    });
+
+    ui.btnSaveFile.addEventListener("click", () => {
+      const text = ui.jsonEditor.value;
+      const name = (appState.scene && appState.scene.id ? appState.scene.id : "anidot_scene") + ".json";
+      const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    // 드래그&드롭 JSON 로드
+    let dragDepth = 0;
+    window.addEventListener("dragenter", (ev) => {
+      ev.preventDefault();
+      dragDepth += 1;
+      ui.dropOverlay.classList.add("active");
+    });
+    window.addEventListener("dragover", (ev) => ev.preventDefault());
+    window.addEventListener("dragleave", () => {
+      dragDepth = Math.max(0, dragDepth - 1);
+      if (dragDepth === 0) ui.dropOverlay.classList.remove("active");
+    });
+    window.addEventListener("drop", (ev) => {
+      ev.preventDefault();
+      dragDepth = 0;
+      ui.dropOverlay.classList.remove("active");
+      const file = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        ui.jsonEditor.value = String(reader.result || "");
+        applyJsonText(ui.jsonEditor.value, true);
+      };
+      reader.readAsText(file, "utf-8");
+    });
+
+    // 키보드 단축키 (JSON 편집기 및 입력 필드 포커스 중에는 제외)
+    window.addEventListener("keydown", (ev) => {
+      const active = document.activeElement;
+      if (active === ui.jsonEditor) {
+        if ((ev.metaKey || ev.ctrlKey) && ev.key === "Enter") {
+          ev.preventDefault();
+          applyJsonText(ui.jsonEditor.value, true);
+        }
+        return;
+      }
+      if (active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.tagName === "SELECT")) {
+        return;
+      }
+      if (ev.code === "Space") {
+        ev.preventDefault();
+        togglePlay();
+      } else if (ev.key === "ArrowRight") {
+        ev.preventDefault();
+        stepTick(1);
+      } else if (ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        stepTick(-1);
+      } else if (ev.key === "r" || ev.key === "R") {
+        appState.tick = 0;
+        appState.accumMs = 0;
+        renderFrame();
+      } else if (ev.key === "p" || ev.key === "P") {
+        togglePanel();
+      }
+    });
+
+    window.addEventListener("resize", renderFrame);
+
+    loadPresetByIndex(0);
+    requestAnimationFrame(animationLoop);
   </script>
 </body>
 </html>

@@ -2,8 +2,9 @@
 
 [한국어 문서 인덱스](../../README.md) | [전체 문서 인덱스](../../../README.md) | [하드웨어 스펙](../../workspace/hardware-and-modules.md)
 
-> **문서 상태:** Draft v0.1 (구현 가능성 검토 완료 · 상세 기획/디자인 디벨롭 진행 예정)  
-> **대상 앱:** `projects/anidot` (`ESP-Mosaico` / `esp32s31`)
+> **문서 상태:** Draft v0.2 (HTML5 Canvas 플레이그라운드 프로토타입 구현 완료 · 1차 스펙 확정)  
+> **대상 앱:** `projects/anidot` (`ESP-Mosaico` / `esp32s31`)  
+> **브라우저 검증 도구:** [anidot-preview.html](anidot-preview.html) *(단일 HTML, `file://` 직접 실행 가능)*
 
 ---
 
@@ -56,19 +57,29 @@ flowchart LR
 
 ---
 
-## 4. `anidot` JSON 데이터 모델 초안 (v0.1 Draft)
+## 4. `anidot` JSON 데이터 모델 (v1 · 1차 스펙 확정)
 
-### 4.1 설계 원칙 (개체 + 액터 + 동작 분리)
-- **`canvas`**: 논리 도트 해상도(`width × height`), FPS, 테마(`lcd_classic` / `oled_neon`), 도트 형태(`square` / `round` / `lcd_segment`), 도트 간격(`gap`)
+### 4.1 2단계 렌더링 파이프라인 (Canvas ↔ C 엔진 1:1 대응)
+1. **Stage 1 (논리 그리드 합성)**: 정수 프레임 카운터 `tick` 기준으로 `actors`를 `z` 오름차순(동일 `z`는 배열 순)으로 평가해 `W × H` 논리 도트 버퍼에 합성
+2. **Stage 2 (물리 `480×480` 투영)**: `W × H` 버퍼를 정수 셀 배율(`cellSize`, `gap`, `dotSize`)로 `480×480` R60 디스플레이 영역에 렌더링 (`LCD Classic` 고스트 격자·그림자 / `OLED Neon` 발광 / 단말 동일 Pixel-Exact 모드)
+
+### 4.2 스키마 구성 (1차 범위: `sprite` + 4종 동작)
+- **`canvas`**:
+  - `width`, `height` (`1~48`), `fps` (`1~60`), `theme` (`color_matrix` / `lcd_classic` / `lcd_ice` / `oled_neon`), `dot_shape` (`square` / `round` / `lcd_segment`), `gap`(픽셀, 미지정 시 `max(1, floor(cell*0.18))`), `full_bleed`(선택, 기본 `false`), `bg_color`, `off_dot_color`
 - **`palette`**: 1문자 키(`"1"`, `"2"`, …)와 `#RRGGBB` 색상 매핑 (`"."`은 투명/꺼진 도트)
 - **`objects` (개체 타입 정의)**:
-  - `sprite`: 문자열 행 배열로 표현된 1개 이상의 도트 프레임 (LLM 가독성·정확도 최상)
-  - `primitive`: `dot`, `line`, `rect`, `circle`, `dot_text` 등 기하 도형 개체
+  - **1차 확정**: `sprite` (`size: [w, h]`, `frames: string[][]`)
+  - **2차 확장 예정**: `primitive` (`dot`, `line`, `rect`, `circle`, `dot_text`)
 - **`actors` (씬 배치 및 애니메이션 부여)**:
-  - 특정 `object_id`를 씬 좌표`(x, y)`·레이어(`z`)에 인스턴스화하고, 색상 오버라이드(`tint`)와 `behaviors` 배열을 부착
-  - 지원 후보 `behavior`: `frame_cycle`(프레임 순환), `move`(경로/속도/왕복), `bounce`(상하 탄성), `blink`(점멸), `color_shift`(팔레트 순환), `scroll`(무한 스크롤), `flip`(좌우/상하 반전)
+  - `id`, `object_id`, `x`, `y`, `z`, `flip_x`, `flip_y`, `palette_map`(예: `{"3": "5"}`), `tint`(단색 오버라이드), `behaviors`
+  - **1차 확정 `behaviors` 4종 (정수 `tick` 기반 결정론적 평가)**:
+    1. `frame_cycle`: `{ type, interval_frames, loop }`
+    2. `move`: `{ type, dx, dy, step_frames, range, mode: "pingpong" | "loop" | "wrap" | "clamp" }`
+    3. `bounce`: `{ type, axis: "x" | "y", amplitude, period_frames, phase_frames? }`
+    4. `blink`: `{ type, on_frames, off_frames, phase_frames? }`
+  - **2차 확장 예정**: `color_shift`, `scroll`, `rotate_90` 등
 
-### 4.2 예시 JSON (`cat_jump.json`)
+### 4.3 예시 JSON (`cat_jump.json`)
 
 ```json
 {
@@ -81,6 +92,7 @@ flowchart LR
     "fps": 12,
     "theme": "lcd_classic",
     "dot_shape": "square",
+    "gap": 3,
     "bg_color": "#9BBC0F",
     "off_dot_color": "#8BAC0F"
   },
@@ -154,15 +166,52 @@ flowchart LR
 }
 ```
 
-### 4.3 단말 안전 리소스 상한 (권장)
+### 4.4 시계 오버레이 JSON 규약 (`clock` 최상위 객체)
+
+시계는 `16×16`~`48×48` 어떤 배경 애니메이션 위에서도 동일한 가독성을 유지하도록 **Stage 2 물리 `480×480` 레이어** 위에 내장 픽셀 폰트(`5×7` ASCII + `8×9` 한글 요일 비트맵)로 렌더링합니다. `clock` 필드가 없거나 `enabled: false`이면 표시하지 않으며 기존 JSON과 100% 호환됩니다.
+
+```json
+"clock": {
+  "enabled": true,
+  "position": "1h",
+  "size": "sm",
+  "background": "translucent",
+  "frame": "style_1",
+  "format": "24h",
+  "time_format": "HH:mm",
+  "show_weekday": true,
+  "weekday_lang": "en",
+  "show_date": true,
+  "date_format": "MM/DD",
+  "blink_colon": true
+}
+```
+
+| 필드 | 허용 값 / 형식 | 설명 |
+| :--- | :--- | :--- |
+| `enabled` | `true` \| `false` | 시계 오버레이 표시 여부 |
+| `position` | `"1h"` \| `"5h"` \| `"7h"` \| `"11h"` \| `"center"` | 1·5·7·11시 방향(R60 `28px` 안전 인셋 자동 클램핑) 및 중앙 5종 |
+| `size` | `"sm"` \| `"md"` \| `"lg"` | 소·중·대 3종 (긴 포맷이 R60 안전 폭을 넘으면 자동 축소 보정) |
+| `background` | `"opaque"` \| `"translucent"` \| `"transparent"` | 불투명(`1.0`) · 반투명(`0.64`) · 투명(`0.0`) 3종 |
+| `frame` | `"none"` \| `"style_1"` \| `"style_2"` \| `"style_3"` | 없음 / `style_1`(G-Shock 8각 챔퍼) / `style_2`(레트로 픽셀 이중선) / `style_3`(HUD 4모서리 브래킷) |
+| `format` | `"12h"` \| `"24h"` | 12시간제 / 24시간제 기준 모드 |
+| `time_format` | 토큰 문자열 (기본 `"HH:mm"` / `"A hh:mm"`) | `HH`/`H`(24시), `hh`/`h`(12시), `mm`/`m`(분), `ss`/`s`(초), `A`(AM/PM) 자유 조합 (예: `"HH:mm:ss"`, `"A hh:mm:ss"`) |
+| `blink_colon` | `true` \| `false` *(기본 `true`)* | 콜론(`:`) 1초 주기 점멸 (500ms ON/OFF, 폭 고정으로 흔들림 없음) |
+| `show_weekday` | `true` \| `false` | 요일 표시 여부 |
+| `weekday_lang` | `"en"` \| `"ko"` | 영문(`SUN`~`SAT`) 또는 한국어(`일`~`토` 8×9 내장 도트 비트맵) |
+| `show_date` | `true` \| `false` | 날짜 표시 여부 |
+| `date_format` | 토큰 문자열 *(기본 `"MM/DD"`)* | `YYYY`/`YY`, `MM`/`M`, `DD`/`D` 조합 (예: `"MM/DD"`, `"YYYY.MM.DD"`) |
+| `bg_color` / `text_color` / `accent_color` | `#RRGGBB` *(선택)* | 생략 시 현재 테마(`color_matrix`/`lcd_classic`/`lcd_ice`/`oled_neon`)에 맞춰 자동 색상 적용 |
+
+### 4.5 단말 안전 리소스 상한 (권장)
 
 | 항목 | 권장 상한 | 비고 |
 | :--- | :--- | :--- |
-| 논리 캔버스 크기 | 최대 `32 × 32` (권장 `16 × 16` / `24 × 24`) | `16×16` 기준 480×480 R60 안전 영역(`352×352`)에서 도트당 `22×22 px` 정수 배율 |
+| 논리 캔버스 크기 | 최대 `48 × 48` (권장 `16×16` / `24×24` / `48×48`) | `16×16` 안전영역(`352×352`) 셀 `22px`, `24×24` 안전영역(`360×360`) 셀 `15px`, `48×48` 풀블리드(`480×480`) 셀 `10px` / 안전영역 셀 `7px` |
 | 팔레트 색상 수 | 최대 `16`색 | 1문자 키(`1`~`9`, `A`~`G`)로 직관적 매핑 |
 | `objects` 개수 | 최대 `16`개 (개체당 프레임 최대 `16`) | 정적/PSRAM 풀로 단편화 방지 |
 | `actors` 개수 | 최대 `32`개 (액터당 `behaviors` 최대 `6`) | 60 fps에서도 연산량 극소 |
-| 단일 JSON 크기 | 최대 `16 KB` | `cJSON` 파싱 메모리 및 추후 BLE/Wi-Fi 전송 효율 확보 |
+| 단일 JSON 크기 | 최대 `32 KB` (minified 기준) | `48×48` 다중 프레임(8프레임 이상) 수용 및 `cJSON` 파싱·BLE/Wi-Fi 전송 효율 균형 |
 
 ---
 
@@ -193,10 +242,12 @@ flowchart LR
 
 | 항목 | 선택지 / 검토 포인트 | 결정 상태 |
 | :--- | :--- | :--- |
-| **기본 논리 그리드 크기** | `16×16` (클래식 Baby-G) vs `24×24` (디테일) vs JSON별 가변(`8~32`) | 미정 |
-| **기본 테마 구성** | `LCD Classic` + `OLED Neon` 2종 모두 지원 여부 | 미정 |
-| **개체 타입 1차 범위** | `sprite`(비트맵) + `primitive`(`dot`/`line`/`rect`/`circle`/`dot_text`) 중 1차 필수 범위 | 미정 |
-| **동작(Behavior) 1차 범위** | `frame_cycle`, `move`, `bounce`, `blink`, `color_shift`, `scroll` 외 추가 필요 동작 | 미정 |
+| **HTML Canvas 검증 도구** | [anidot-preview.html](anidot-preview.html) (A안: `480×480` R60 Canvas + 접이식 JSON/테마 플레이그라운드) | **구현 완료** |
+| **개체 타입 1차 범위** | 1차 `sprite` 확정 → 2차 `primitive`(`dot`/`line`/`rect`/`circle`/`dot_text`) 확장 예정 | **1차 확정** |
+| **동작(Behavior) 1차 범위** | 1차 4종(`frame_cycle`, `move`, `bounce`, `blink`) 확정 → 확인 후 확장 예정 | **1차 확정** |
+| **기본 논리 그리드 크기** | `16×16` (클래식 Baby-G) vs `24×24` (디테일) vs JSON별 가변(`8~32`) | 프리뷰 검증 중 |
+| **기본 테마 구성** | `LCD Classic`(올리브/아이스블루) + `OLED Neon` 2종 모두 프리뷰 지원 | 프리뷰 검증 중 |
 | **JSON 주입 방식** | 1단계 펌웨어 내장(컴파일 포함) vs 2단계 BLE/Wi-Fi/웹/USB 동적 주입 시점 | 미정 |
-| **시계·센서 부가 기능** | 미니 도트 시계 오버레이, `BMI270` 흔들기 리액션, 햅틱/사운드 포함 여부 | 미정 |
+| **시계 오버레이 (`clock` JSON)** | 5방향(`1h/5h/7h/11h/center`), 3크기(`sm/md/lg`), 3배경(`opaque/translucent/transparent`), 4프레임(`none/style_1~3`), `12h/24h` + `time_format`, `blink_colon`, `en/ko` 요일, 날짜 | **1차 스펙 확정 및 Canvas 구현 완료** |
+| **센서·부가 기능** | `BMI270` 흔들기 리액션, 햅틱/사운드 포함 여부 | 미정 |
 | **`gemini-api` 사용 형태** | 로컬 Python CLI(`tools/anidot_gen.py`) vs 로컬 웹 프리뷰 UI | 미정 |
