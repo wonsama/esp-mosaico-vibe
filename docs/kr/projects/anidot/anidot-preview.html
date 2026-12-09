@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>anidot Preview (480 × 480)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #111318;
+    }
+
+    #preview-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="preview-canvas"></canvas>
+
+  <script>
+    const canvas = document.getElementById("preview-canvas");
+    const ctx = canvas.getContext("2d");
+
+    const BOX_WIDTH = 480;
+    const BOX_HEIGHT = 480;
+
+    function getBoxRect(viewWidth, viewHeight) {
+      return {
+        x: Math.floor((viewWidth - BOX_WIDTH) / 2),
+        y: Math.floor((viewHeight - BOX_HEIGHT) / 2),
+        width: BOX_WIDTH,
+        height: BOX_HEIGHT,
+      };
+    }
+
+    function render() {
+      const dpr = window.devicePixelRatio || 1;
+      const viewWidth = window.innerWidth;
+      const viewHeight = window.innerHeight;
+
+      canvas.width = Math.floor(viewWidth * dpr);
+      canvas.height = Math.floor(viewHeight * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // 전체 캔버스 배경
+      ctx.fillStyle = "#111318";
+      ctx.fillRect(0, 0, viewWidth, viewHeight);
+
+      // 중앙 480 × 480 박스 (ESP-Mosaico 디스플레이 기준 영역)
+      const box = getBoxRect(viewWidth, viewHeight);
+
+      ctx.fillStyle = "#000000";
+      ctx.fillRect(box.x, box.y, box.width, box.height);
+
+      ctx.strokeStyle = "#4b5563";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(box.x + 0.5, box.y + 0.5, box.width - 1, box.height - 1);
+
+      // 상단 크기 라벨
+      ctx.fillStyle = "#9ca3af";
+      ctx.font = "12px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      ctx.fillText(
+        `${BOX_WIDTH} × ${BOX_HEIGHT}`,
+        box.x + box.width / 2,
+        box.y - 8
+      );
+    }
+
+    window.addEventListener("resize", render);
+    render();
+  </script>
+</body>
+</html>
