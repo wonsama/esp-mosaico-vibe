@@ -116,9 +116,9 @@ Unless the developer approves another architecture, every application must:
 ## Local host & workflow notes
 
 For fast builds and device delivery in this workspace, consult
-[local build/deploy notes](docs/kr/build-and-deploy-notes.md) before troubleshooting:
+[local build/deploy notes](docs/kr/workspace/build-and-deploy-notes.md) before troubleshooting:
 
-- Store new Korean documentation under `docs/kr/` (and per-app documentation under `docs/kr/projects/<app_name>/`) and index it in `docs/kr/README.md`.
+- Store new Korean documentation under `docs/kr/` (`docs/kr/guides/` for upstream doc translations, `docs/kr/workspace/` for local environment/workflow notes, `docs/kr/projects/<app_name>/` for per-app docs; keep only `README.md` and `todo.md` at `docs/kr/` root) and index it in `docs/kr/README.md`.
 - Pinned ESP-IDF checkout lives at `/Users/wonsama/esp/esp-idf-master`
   (`7b9cc1ac79f865983f59bb8ff3ff43eb74ff1dbe`); its Python venv
   (`/Users/wonsama/.espressif/python_env/idf6.2_py3.13_env`) has `pillow` and `numpy`

@@ -1,6 +1,6 @@
 # ESP-Mosaico 서브모듈(Submodules) 및 공식 저장소 구성 가이드
 
-[한국어 문서 인덱스](README.md) | [전체 문서 인덱스](../README.md) | [워크스페이스 마이그레이션](workspace-migration.md)
+[한국어 문서 인덱스](../README.md) | [전체 문서 인덱스](../../README.md) | [워크스페이스 마이그레이션](../guides/workspace-migration.md)
 
 이 문서는 `esp-mosaico-vibe` 워크스페이스에 연결된 Git 서브모듈 구성, 과거 버전에서 변경된 의존성 구조, 그리고 공식 GitHub 조직 및 ESP Component Registry에서 제공하는 추가 저장소·컴포넌트를 정리합니다.
 
@@ -8,12 +8,12 @@
 
 ## 1. 워크스페이스 공식 Git 서브모듈 (2개)
 
-[`.gitmodules`](../../.gitmodules)에 등록되어 이 워크스페이스가 직접 관리하는 공식 서브모듈은 아래 **2개**입니다.
+[`.gitmodules`](../../../.gitmodules)에 등록되어 이 워크스페이스가 직접 관리하는 공식 서브모듈은 아래 **2개**입니다.
 
 | 서브모듈 경로 | 고정 커밋 | 소유 대상 및 주요 역할 |
 | :--- | :--- | :--- |
-| [`submodule/esp-mosaico-bsp`](../../submodule/esp-mosaico-bsp/README.md) | `5f88b91e` | **하드웨어 보드 서포트 패키지(BSP)**<br>- 온보드 장치 드라이버: AMOLED(`CO5300`), 정전식 터치(`CST9220`), 오디오 코덱(`ES8311` + `NS4150B`), 6축 IMU(`BMI270`), 듀얼 지자기 센서(`BMM150`), 배터리 게이지(`BQ27220`), 진동모터, SPI NAND<br>- 다중 단말 연동: `mosaico_interaction`, `mosaico_peer_link`<br>- 핫플러그 확장 모듈 6종 드라이버(`camera`, `interact`, `joystick`, `tof`, `thermal`, `matrix_led`) 및 주변장치 예제 |
-| [`submodule/esp-mosaico-utils`](../../submodule/esp-mosaico-utils/README.md) | `f58f4f9e` | **제품 툴체인·CLI·디바이스 링크**<br>- `mosaico.py` CLI 구현, 프로젝트/게임 생성 템플릿, 저소음 빌드 러너(`mosaico-tools/`)<br>- ESP-Iris 디바이스 링크, 로컬 프로젝트 Gateway, 웹 워크벤치(`ESP-Iris/`)<br>- 사전 검증 완료된 Vibe Mode 복구 펌웨어 번들(`firmware/recovery/`)<br>- GSP 시뮬레이터(`gsp-sim`) 및 Ideas 공용 도구(`shared/`) |
+| [`submodule/esp-mosaico-bsp`](../../../submodule/esp-mosaico-bsp/README.md) | `5f88b91e` | **하드웨어 보드 서포트 패키지(BSP)**<br>- 온보드 장치 드라이버: AMOLED(`CO5300`), 정전식 터치(`CST9220`), 오디오 코덱(`ES8311` + `NS4150B`), 6축 IMU(`BMI270`), 듀얼 지자기 센서(`BMM150`), 배터리 게이지(`BQ27220`), 진동모터, SPI NAND<br>- 다중 단말 연동: `mosaico_interaction`, `mosaico_peer_link`<br>- 핫플러그 확장 모듈 6종 드라이버(`camera`, `interact`, `joystick`, `tof`, `thermal`, `matrix_led`) 및 주변장치 예제 |
+| [`submodule/esp-mosaico-utils`](../../../submodule/esp-mosaico-utils/README.md) | `f58f4f9e` | **제품 툴체인·CLI·디바이스 링크**<br>- `mosaico.py` CLI 구현, 프로젝트/게임 생성 템플릿, 저소음 빌드 러너(`mosaico-tools/`)<br>- ESP-Iris 디바이스 링크, 로컬 프로젝트 Gateway, 웹 워크벤치(`ESP-Iris/`)<br>- 사전 검증 완료된 Vibe Mode 복구 펌웨어 번들(`firmware/recovery/`)<br>- GSP 시뮬레이터(`gsp-sim`) 및 Ideas 공용 도구(`shared/`) |
 
 ### 서브모듈 초기화 / 상태 확인 명령
 
@@ -30,7 +30,7 @@ git submodule update --init submodule/esp-mosaico-bsp
 
 ## 2. 구버전 대비 변경 사항 (`raylib-lite-engine`)
 
-이전 버전 워크스페이스에서는 `submodule/raylib-lite-engine`을 Git 서브모듈로 포함하고 있었으나, **v0.2 마이그레이션 이후 서브모듈에서 제거**되었습니다([워크스페이스 마이그레이션](workspace-migration.md#현재-소스-구조) 참고).
+이전 버전 워크스페이스에서는 `submodule/raylib-lite-engine`을 Git 서브모듈로 포함하고 있었으나, **v0.2 마이그레이션 이후 서브모듈에서 제거**되었습니다([워크스페이스 마이그레이션](../guides/workspace-migration.md#현재-소스-구조) 참고).
 
 현재 게임 엔진은 아래 두 경로로 자동 관리됩니다:
 

@@ -1,6 +1,6 @@
 # 애플리케이션에서 Vibe Mode 설정 재사용하기
 
-[English](../vibe-settings.md) | [简体中文](../vibe-settings_CN.md) | [문서 인덱스](README.md)
+[English](../../vibe-settings.md) | [简体中文](../../vibe-settings_CN.md) | [문서 인덱스](../README.md)
 
 저장된 Vibe Mode 환경설정은 다른 펌웨어 애플리케이션에 자동으로 적용되지 않습니다. 애플리케이션에 필요한 설정을 선택해 해당 앱의 디바이스 어댑터에서 직접 읽어야 하며, NVS 및 Wi-Fi 드라이버 접근 코드는 포터블 게임/UI 모델 바깥에 두어야 합니다.
 

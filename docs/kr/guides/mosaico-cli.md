@@ -1,6 +1,6 @@
 # mosaico.py 명령어 레퍼런스
 
-[English](../mosaico-cli.md) | [简体中文](../mosaico-cli_CN.md) | [문서 인덱스](README.md)
+[English](../../mosaico-cli.md) | [简体中文](../../mosaico-cli_CN.md) | [문서 인덱스](../README.md)
 
 워크스페이스 루트에서 `python mosaico.py --help`를 실행하면 최상위 명령 목록을 확인할 수 있습니다. 세부 인자는 `python mosaico.py iris --help`, `python mosaico.py iris takeover --help` 또는 각 명령의 `--help`로 확인하세요.
 

@@ -1,6 +1,6 @@
 # ESP-Mosaico 로컬 빌드·배포 빠른 가이드 및 트러블슈팅 노트
 
-[한국어 문서 인덱스](README.md) | [전체 문서 인덱스](../README.md) | [CLI 레퍼런스](mosaico-cli.md) | [게임 개발 가이드](game-development.md)
+[한국어 문서 인덱스](../README.md) | [전체 문서 인덱스](../../README.md) | [CLI 레퍼런스](../guides/mosaico-cli.md) | [게임 개발 가이드](../guides/game-development.md)
 
 이 문서는 현재 로컬 개발 환경(macOS Apple Silicon + `fish`)에서 검증된 빌드·시뮬레이터·단말 배포 절차와 작업 중 확인·해결한 환경 이슈를 정리한 실전 노트입니다. 이후 빌드 및 단말 배포 작업 시 이 문서를 우선 참조합니다.
 

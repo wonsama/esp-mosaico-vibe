@@ -1,6 +1,6 @@
 # Espressif MCP 서비스
 
-[English](../mcp-servers.md) | [简体中文](../mcp-servers_CN.md) | [문서 인덱스](README.md)
+[English](../../mcp-servers.md) | [简体中文](../../mcp-servers_CN.md) | [문서 인덱스](../README.md)
 
 이 워크스페이스에는 Codex, Claude Code, Cursor용 프로젝트 범위 MCP 설정이 포함되어 있습니다. 클라이언트가 설정을 자동으로 검색할 수 있도록 워크스페이스 루트(또는 Git worktree 루트)를 열어 주세요. 서버는 Streamable HTTP 방식을 사용하므로 로컬 MCP 프로세스, ESP-IDF 설치 또는 실물 보드가 없어도 사용할 수 있습니다.
 
@@ -11,7 +11,7 @@
 | `esp-pilot` | <https://mcp.esp-pilot.espressif.com/mcp> | ADF/GMF 멀티미디어 기능 및 예제, Board Manager 레퍼런스, 관련 원격 스킬 조회 |
 | `esp-component-registry` | <https://components.espressif.com/mcp> | ESP-IDF 컴포넌트 검색 및 컴포넌트 문서 조회 |
 
-컴포넌트를 선택할 때는 먼저 검색한 뒤 선택한 컴포넌트의 상세 정보를 조회하세요. 통합하기 전에 조회 결과를 이 워크스페이스에 고정된 ESP-IDF 버전, 타겟, 컴포넌트 버전 및 소유 소스와 대조해 확인해야 합니다. 원격 추천 사항은 [`AGENTS.md`](../../AGENTS.md)의 애플리케이션, 빌드 및 디바이스 워크플로우를 대체하지 않습니다. 전체 서비스 기능은 [Espressif 서비스 개요](https://mcp.espressif.com/)를 참고하세요.
+컴포넌트를 선택할 때는 먼저 검색한 뒤 선택한 컴포넌트의 상세 정보를 조회하세요. 통합하기 전에 조회 결과를 이 워크스페이스에 고정된 ESP-IDF 버전, 타겟, 컴포넌트 버전 및 소유 소스와 대조해 확인해야 합니다. 원격 추천 사항은 [`AGENTS.md`](../../../AGENTS.md)의 애플리케이션, 빌드 및 디바이스 워크플로우를 대체하지 않습니다. 전체 서비스 기능은 [Espressif 서비스 개요](https://mcp.espressif.com/)를 참고하세요.
 
 ## 클라이언트에서 활성화하기
 
@@ -19,7 +19,7 @@
 
 ### Codex
 
-공유 설정 파일은 [`.codex/config.toml`](../../.codex/config.toml)입니다. Codex는 신뢰된 프로젝트(trusted project)에 대해서만 프로젝트 설정을 로드합니다. 클라이언트의 일반 절차에 따라 이 워크스페이스를 열고 신뢰한 뒤 세션을 재시작해 서버를 로드하세요. 워크스페이스 루트에서 적용된 설정을 확인할 수 있습니다:
+공유 설정 파일은 [`.codex/config.toml`](../../../.codex/config.toml)입니다. Codex는 신뢰된 프로젝트(trusted project)에 대해서만 프로젝트 설정을 로드합니다. 클라이언트의 일반 절차에 따라 이 워크스페이스를 열고 신뢰한 뒤 세션을 재시작해 서버를 로드하세요. 워크스페이스 루트에서 적용된 설정을 확인할 수 있습니다:
 
 ```sh
 codex mcp list
@@ -31,7 +31,7 @@ codex mcp get esp-component-registry
 
 ### Claude Code
 
-공유 설정 파일은 [`.mcp.json`](../../.mcp.json)입니다. 워크스페이스 루트에서 Claude Code를 시작하고 워크스페이스 신뢰 및 프로젝트 MCP 승인 프롬프트를 완료하세요. 검색 상태 확인 명령:
+공유 설정 파일은 [`.mcp.json`](../../../.mcp.json)입니다. 워크스페이스 루트에서 Claude Code를 시작하고 워크스페이스 신뢰 및 프로젝트 MCP 승인 프롬프트를 완료하세요. 검색 상태 확인 명령:
 
 ```sh
 claude mcp list
@@ -43,7 +43,7 @@ claude mcp get esp-component-registry
 
 ### Cursor
 
-공유 설정 파일은 [`.cursor/mcp.json`](../../.cursor/mcp.json)입니다. Cursor에서 이 워크스페이스 루트를 열고 워크스페이스 신뢰 프롬프트를 완료한 뒤 Cursor 설정의 MCP 섹션을 여세요. 두 서버가 모두 활성화되고 연결되었는지 확인하고 도구 목록을 살펴봅니다. 설정 변경 후에는 필요에 따라 연결을 재시작하거나 창을 다시 로드하세요. 클라이언트의 도구 승인 프롬프트에 따라 Agent 채팅에서 아래 읽기 전용 쿼리를 실행하세요. 자세한 내용은 [Cursor MCP 문서](https://cursor.com/docs/mcp)를 참고하세요.
+공유 설정 파일은 [`.cursor/mcp.json`](../../../.cursor/mcp.json)입니다. Cursor에서 이 워크스페이스 루트를 열고 워크스페이스 신뢰 프롬프트를 완료한 뒤 Cursor 설정의 MCP 섹션을 여세요. 두 서버가 모두 활성화되고 연결되었는지 확인하고 도구 목록을 살펴봅니다. 설정 변경 후에는 필요에 따라 연결을 재시작하거나 창을 다시 로드하세요. 클라이언트의 도구 승인 프롬프트에 따라 Agent 채팅에서 아래 읽기 전용 쿼리를 실행하세요. 자세한 내용은 [Cursor MCP 문서](https://cursor.com/docs/mcp)를 참고하세요.
 
 ## 유용한 쿼리 검증
 

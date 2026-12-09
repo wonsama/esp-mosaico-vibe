@@ -1,6 +1,6 @@
 # 프로젝트 생성 및 선택
 
-[English](../project-init.md) | [简体中文](../project-init_CN.md) | [문서 인덱스](README.md)
+[English](../../project-init.md) | [简体中文](../../project-init_CN.md) | [문서 인덱스](../README.md)
 
 초기 워크스페이스에는 미리 생성된 애플리케이션이 없습니다. 개별 공개 도구가 더 낮은 버전을 지원하더라도 이 워크스페이스는 **Python 3.10+** 및 **Git 2.28+** 를 요구합니다. 애플리케이션을 생성하려면 `utils` 서브모듈만 초기화하면 됩니다.
 

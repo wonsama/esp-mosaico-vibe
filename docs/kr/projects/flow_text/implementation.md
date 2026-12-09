@@ -1,6 +1,6 @@
 # flow-text / Mosaico Text 구현 내역 및 실기 검증 리포트
 
-[한국어 문서 인덱스](../../README.md) | [전체 문서 인덱스](../../../README.md) | [설계 시안 및 프로토콜 명세](design.md) | [빌드·배포 트러블슈팅 노트](../../build-and-deploy-notes.md)
+[한국어 문서 인덱스](../../README.md) | [전체 문서 인덱스](../../../README.md) | [설계 시안 및 프로토콜 명세](design.md) | [빌드·배포 트러블슈팅 노트](../../workspace/build-and-deploy-notes.md)
 
 이 문서는 [확정 설계 명세](spec.md)와 [설계 시안 및 프로토콜 명세](design.md)를 바탕으로 구현한 ESP-Mosaico 전광판 펌웨어(`projects/flow_text`)와 Android 컨트롤러 앱(`projects/mosaico-text-android`)의 구현 구조, 검증 증거, 트러블슈팅 기록을 정리합니다.
 
@@ -77,7 +77,7 @@
 
 ## 4. 구현·배포 중 해결한 주요 기술 이슈
 
-상세 원인 및 재사용 설정은 [로컬 빌드·배포 트러블슈팅 노트](../../build-and-deploy-notes.md#3-확인된-오류-및-해결-기록-트러블슈팅)와 저장소 루트 [AGENTS.md](../../../../AGENTS.md#local-host--workflow-notes)에 반영했습니다.
+상세 원인 및 재사용 설정은 [로컬 빌드·배포 트러블슈팅 노트](../../workspace/build-and-deploy-notes.md#3-확인된-오류-및-해결-기록-트러블슈팅)와 저장소 루트 [AGENTS.md](../../../../AGENTS.md#local-host--workflow-notes)에 반영했습니다.
 
 1. **`mosaico.py project init` 하이픈 불가**: `flow-text` 대신 `flow_text` 사용.
 2. **ESP-IDF 6.2 `json` 컴포넌트 이동**: `espressif/cjson`을 Registry 의존성으로 추가하고 `espressif__cjson` 링크.

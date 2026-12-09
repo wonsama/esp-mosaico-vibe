@@ -76,7 +76,7 @@
 - **단말 터치 인터랙션**:
   - **짧은 탭**: 일시정지 / 재생 토글 (일시정지 시 상단 중앙에 작은 `❚❚` 인디케이터 표시)
   - **롱터치 (700ms 이상)**: 상태 오버레이 토글 (BLE 장치명, BLE 연결 여부, 합체 단말 수 `1/N` 및 배치 미니맵, 현재 폰트·흐름·속도 표시 — R60 안전 영역 내부 배치)
-- **Vibe 밝기 재사용**: [`docs/kr/vibe-settings.md`](../../vibe-settings.md) 규칙에 따라 `sysmeta` NVS `vibe_prefs/brightness`를 `NVS_READONLY`로 읽어 패널 밝기 반영
+- **Vibe 밝기 재사용**: [`docs/kr/guides/vibe-settings.md`](../../guides/vibe-settings.md) 규칙에 따라 `sysmeta` NVS `vibe_prefs/brightness`를 `NVS_READONLY`로 읽어 패널 밝기 반영
 
 ---
 

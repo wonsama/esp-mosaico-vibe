@@ -1,6 +1,6 @@
 # Mosaico 게임 개발 시작 가이드
 
-[English](../game-development.md) | [简体中文](../game-development_CN.md) | [문서 인덱스](README.md)
+[English](../../game-development.md) | [简体中文](../../game-development_CN.md) | [문서 인덱스](../README.md)
 
 게임 개발에는 **Raylib Lite Engine**(`espressif2022/raylib-lite-engine`, `0.1.1` 버전 고정)을 우선 사용하세요. 엔진은 완성된 레퍼런스 게임, 런타임, 렌더링, 에셋, 동작 테스트 및 Host 시뮬레이션을 담당합니다. BSP는 제품 보드 지원과 주변장치 예제를 담당합니다. 네이티브 엔진 예제는 자체 Board Manager 어댑터를 사용하므로 네이티브 빌드만으로는 Iris나 유지되는 Vibe Mode 레이아웃이 추가되지 않습니다.
 

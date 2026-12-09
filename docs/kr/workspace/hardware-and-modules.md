@@ -1,6 +1,6 @@
 # ESP-Mosaico 하드웨어 스펙 및 확장 모듈 가이드
 
-[한국어 문서 인덱스](README.md) | [전체 문서 인덱스](../README.md) | [BSP 원본 README](../../submodule/esp-mosaico-bsp/README.md)
+[한국어 문서 인덱스](../README.md) | [전체 문서 인덱스](../../README.md) | [BSP 원본 README](../../../submodule/esp-mosaico-bsp/README.md)
 
 이 문서는 ESP-Mosaico 기본 단말의 하드웨어 스펙과 앱 개발 시 활용할 수 있는 주요 기능, 그리고 BSP에서 지원하는 확장 기능 모듈의 종류·사양·구매처 정보를 정리합니다.
 
@@ -27,7 +27,7 @@
 
 ### 참고: 주요 전력 모드별 실측 소비전력
 
-상세 측정 조건과 전력 설정 방법은 [`mosaico-power` 측정 레퍼런스](../../.agents/skills/mosaico-power/references/measurements.md)를 참고하세요.
+상세 측정 조건과 전력 설정 방법은 [`mosaico-power` 측정 레퍼런스](../../../.agents/skills/mosaico-power/references/measurements.md)를 참고하세요.
 
 | 동작 상태 | 설정 요약 | 평균 소비전류 (참고치) |
 | :--- | :--- | :--- |
@@ -40,7 +40,7 @@
 
 ## 2. 확장 기능 모듈 종류, 사양 및 가격
 
-현재 [`esp-mosaico-bsp`](../../submodule/esp-mosaico-bsp/README.md)에는 **6종의 공식 확장 모듈 드라이버**가 포함되어 있습니다.
+현재 [`esp-mosaico-bsp`](../../../submodule/esp-mosaico-bsp/README.md)에는 **6종의 공식 확장 모듈 드라이버**가 포함되어 있습니다.
 
 > **판매 형태 유의사항:**  
 > 글로벌 공식 리테일에서는 **카메라 모듈 + 인터랙션 모듈**이 함께 구성된 **Vision Combo Kit** 번들이 우선 판매 중입니다. 나머지 4종(조이스틱·ToF·열화상·매트릭스 LED)은 BSP 드라이버와 예제가 이미 제공되지만, **공식 스냅온 단품 SKU와 글로벌 정가는 아직 별도로 등록되지 않았습니다.** 아래 표에는 공식 번들 기준가와 범용 센서 부품(DIY) 시세를 구분해 정리했습니다.
@@ -56,10 +56,10 @@
 
 ### 확장 슬롯 관리 및 예약된 보드 타입
 
-- 좌/우 확장 슬롯은 `AT24C02` EEPROM(`0x50` 좌 / `0x51` 우)으로 장착된 모듈의 보드 타입을 자동 식별하며, [`mosaico_module_mgr`](../../submodule/esp-mosaico-bsp/components/mosaico_module_mgr/include/mosaico_module_mgr.h)가 슬롯 점유 및 핫플러그 충돌을 관리합니다.
+- 좌/우 확장 슬롯은 `AT24C02` EEPROM(`0x50` 좌 / `0x51` 우)으로 장착된 모듈의 보드 타입을 자동 식별하며, [`mosaico_module_mgr`](../../../submodule/esp-mosaico-bsp/components/mosaico_module_mgr/include/mosaico_module_mgr.h)가 슬롯 점유 및 핫플러그 충돌을 관리합니다.
 - `mosaico_board_type_t` 열거형에는 위 6종 외에도 아래 타입이 예약되어 있어 향후 공식/커스텀 모듈로 확장할 수 있습니다.
   - `POWER`, `DOCK`, `HANDLE`, `BALANCE_CAR`, `DISPLAY`, `SENSOR`, `IO_EXP`, `RELAY`
-- 커스텀 확장 모듈용 EEPROM 프로비저닝 절차는 [BSP 확장 모듈 및 EEPROM 프로비저닝 가이드](../../submodule/esp-mosaico-bsp/README.md)를 참고하세요.
+- 커스텀 확장 모듈용 EEPROM 프로비저닝 절차는 [BSP 확장 모듈 및 EEPROM 프로비저닝 가이드](../../../submodule/esp-mosaico-bsp/README.md)를 참고하세요.
 
 ---
 
@@ -79,8 +79,8 @@
 
 ## 4. 관련 로컬 레퍼런스
 
-- BSP 개요 및 확장 모듈 목록: [`submodule/esp-mosaico-bsp/README.md`](../../submodule/esp-mosaico-bsp/README.md)
-- 보드 핀맵 및 온보드 장치 정의: [`esp_mosaico.h`](../../submodule/esp-mosaico-bsp/components/esp-mosaico-bsp/include/bsp/esp_mosaico.h)
-- 확장 모듈 관리자 헤더: [`mosaico_module_mgr.h`](../../submodule/esp-mosaico-bsp/components/mosaico_module_mgr/include/mosaico_module_mgr.h)
-- 전력 모드 및 실측 전류 데이터: [`measurements.md`](../../.agents/skills/mosaico-power/references/measurements.md)
-- 전력 최적화 스킬 가이드: [`mosaico-power/SKILL.md`](../../.agents/skills/mosaico-power/SKILL.md)
+- BSP 개요 및 확장 모듈 목록: [`submodule/esp-mosaico-bsp/README.md`](../../../submodule/esp-mosaico-bsp/README.md)
+- 보드 핀맵 및 온보드 장치 정의: [`esp_mosaico.h`](../../../submodule/esp-mosaico-bsp/components/esp-mosaico-bsp/include/bsp/esp_mosaico.h)
+- 확장 모듈 관리자 헤더: [`mosaico_module_mgr.h`](../../../submodule/esp-mosaico-bsp/components/mosaico_module_mgr/include/mosaico_module_mgr.h)
+- 전력 모드 및 실측 전류 데이터: [`measurements.md`](../../../.agents/skills/mosaico-power/references/measurements.md)
+- 전력 최적화 스킬 가이드: [`mosaico-power/SKILL.md`](../../../.agents/skills/mosaico-power/SKILL.md)

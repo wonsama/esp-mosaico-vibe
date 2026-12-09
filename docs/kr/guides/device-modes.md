@@ -1,6 +1,6 @@
 # 디바이스 모드
 
-[English](../device-modes.md) | [简体中文](../device-modes_CN.md) | [문서 인덱스](README.md)
+[English](../../device-modes.md) | [简体中文](../../device-modes_CN.md) | [문서 인덱스](../README.md)
 
 **Vibe Mode**는 ESP-Mosaico에 내장된 애플리케이션 설치 및 디바이스 유지보수 모드입니다. ESP-Iris를 실행하며 애플리케이션 업데이트, Wi-Fi 설정 및 **Download Ideas** 기능을 제공합니다. Download Ideas는 네트워크를 통해 애플리케이션을 받아오는 기능이며, 칩을 ROM Download Mode로 전환하지 않습니다.
 

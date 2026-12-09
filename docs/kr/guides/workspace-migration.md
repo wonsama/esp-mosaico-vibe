@@ -1,6 +1,6 @@
 # 워크스페이스 및 의존성 마이그레이션
 
-[English](../workspace-migration.md) | [简体中文](../workspace-migration_CN.md) | [문서 인덱스](README.md)
+[English](../../workspace-migration.md) | [简体中文](../../workspace-migration_CN.md) | [문서 인덱스](../README.md)
 
 워크스페이스를 이동하거나 복제할 때는 각 사용자 애플리케이션의 독립 Git 저장소와 고정된 `utils`/`BSP` 서브모듈을 포함해 워크스페이스 전체를 함께 이동·복제하세요. Hello World와 빈 게임(blank) 프로젝트는 `utils`, `BSP` 및 캐시된 엔진 도구를 상대 경로로 참조합니다. 새 게임은 소스 오버라이드 없이 Registry에서 런타임을 해결합니다. 복제 후 `python mosaico.py game prepare`를 실행하세요. 소스 오버라이드가 있는 기존 앱은 [게임 마이그레이션](game-development.md#registry-런타임과-고정된-개발-도구)을 참고하세요. 빌드 캐시에는 절대 경로가 포함되므로 워크스페이스를 이동하거나 통합 구조를 바꾼 뒤에는 새 빌드 디렉터리를 구성해야 합니다. 이 워크스페이스는 단일 애플리케이션 단독 내보내기를 제공하지 않습니다.
 
@@ -45,4 +45,4 @@ Vibe Mode 소스는 `utils`에 포함되지 않으며, `firmware/recovery/`에�
 
 베이스 복구 전에는 로그, 유효한 Core Dump 및 필수 데이터를 보존하고, 기존 소유자의 정상 워크플로우로 소유권을 해제한 뒤 [업데이트 방식 선택](mosaico-cli.md#업데이트-방식-선택)을 따르세요. 미검증/비호환 베이스에는 `mosaico.py recover`를 사용하고, 재부팅 전후로 실시간 Device ID, Vibe Mode 준비 상태 및 목표 애플리케이션을 검증하세요. 마이그레이션 검사를 우회하기 위해 플래시를 지우거나 유지된 ID/자격 증명을 덮어쓰지 마세요. 기존 0.2 Gateway 이력은 데이터베이스 업그레이드 전 독립적인 상태/자격 증명 백업을 포함해 [프로젝트 이력 및 증거](project-gateway.md#프로젝트-이력-및-증거)를 따르세요.
 
-정확한 ESP-IDF 리비전과 Python/타겟 요구사항은 [`AGENTS.md`](../../AGENTS.md)에 명시된 기준을 따릅니다. 소스 업데이트가 검증된 사전 빌드 펌웨어를 자동으로 교체하거나 연결된 디바이스를 자동 업데이트하지는 않습니다.
+정확한 ESP-IDF 리비전과 Python/타겟 요구사항은 [`AGENTS.md`](../../../AGENTS.md)에 명시된 기준을 따릅니다. 소스 업데이트가 검증된 사전 빌드 펌웨어를 자동으로 교체하거나 연결된 디바이스를 자동 업데이트하지는 않습니다.

@@ -1,6 +1,6 @@
 # 시뮬레이터 프리뷰 연결 문제 해결
 
-[English](../simulator-preview.md) | [简体中文](../simulator-preview_CN.md) | [문서 인덱스](README.md)
+[English](../../simulator-preview.md) | [简体中文](../../simulator-preview_CN.md) | [문서 인덱스](../README.md)
 
 프로젝트 시뮬레이터를 시작하고 리스닝 주소와 포트를 기록하세요. 브라우저와 서비스가 같은 머신에서 실행되는 경우 `127.0.0.1`을 사용합니다. SSH 원격 환경에서는 원격의 `localhost`가 사용자 PC와 다릅니다. 기존 포트 포워딩이 있다면 우선 사용하고, 필요한 경우 사용자 PC에서 대문자 플레이스홀더를 실제 값으로 바꿔 아래 명령을 실행한 채 터미널을 유지하세요:
 

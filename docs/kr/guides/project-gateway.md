@@ -1,6 +1,6 @@
 # 프로젝트 Gateway, 클라이언트 및 디바이스 소유권
 
-[English](../project-gateway.md) | [简体中文](../project-gateway_CN.md) | [문서 인덱스](README.md)
+[English](../../project-gateway.md) | [简体中文](../../project-gateway_CN.md) | [문서 인덱스](../README.md)
 
 동일한 OS 사용자, 워크스페이스 및 애플리케이션 경로는 하나의 Gateway를 공유합니다. 서로 다른 프로젝트는 별도의 주소, 로그 및 작업 기록을 가지며, 사용자 수준 레지스트리와 OS 잠금(lock)을 통해 디바이스 소유권을 조율합니다. 이 정보는 호스트의 프로젝트 세션을 설명하며, 실제 Device ID와 Boot ID는 여전히 실시간 핸드셰이크와 조회를 통해 검증해야 합니다.
 
