@@ -94,7 +94,7 @@ git push --force-with-lease origin main
 | 시점 | 구성 파일 | 동작 내용 |
 | :--- | :--- | :--- |
 | **세션 최초 기동 (`SessionStart`)** | [`.agents/hooks/sync-upstream.sh`](../../../.agents/hooks/sync-upstream.sh) | `git fetch upstream` 실행 후 `main` 브랜치가 깨끗하고 새 커밋이 있으면 `git rebase upstream/main` + 서브모듈 동기화 + `origin/main` 반영 *(로컬 미커밋 변경이 있거나 충돌 시 안전하게 건너뛰고/중단하고 상태 알림)* |
-| **작업 완료 시 (에이전트 규칙 + `Stop` 훅)** | [`AGENTS.md`](../../../AGENTS.md)<br>[`.agents/hooks/check-uncommitted.sh`](../../../.agents/hooks/check-uncommitted.sh) | 루트 워크스페이스 파일 변경이 있는 작업을 마치면 작업 내역 기반 커밋 메시지를 생성해 `main`에 커밋하고 `origin/main`에 자동 푸시 *(읽기 전용 질문이나 변경 없는 작업은 제외; `Stop` 훅이 미커밋/미푸시 누락 방지)* |
+| **작업 완료 시 (에이전트 규칙 + `Stop` 훅)** | [`AGENTS.md`](../../../AGENTS.md)<br>[`.agents/hooks/check-uncommitted.sh`](../../../.agents/hooks/check-uncommitted.sh) | 루트 워크스페이스 파일 변경이 있는 작업을 마치면 작업 내역 기반 커밋 메시지를 생성해 `main`에 커밋하고 `origin/main`에 자동 푸시 *(읽기 전용 질문·변경 없는 작업 및 `todo` 스킬 진행 중(`.mosaico-state/todo-active` 또는 미실행 `docs/kr/todo.md` 초안 단독 변경)은 `Stop` 훅 예외 처리)* |
 
 ---
 
