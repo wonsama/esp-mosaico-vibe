@@ -66,7 +66,7 @@ def git(*args: str) -> tuple[int, str]:
         text=True,
         check=False,
     )
-    return proc.returncode, proc.stdout.strip()
+    return proc.returncode, proc.stdout.rstrip("\r\n")
 
 code, branch = git("symbolic-ref", "--short", "HEAD")
 if code != 0 or branch != "main":
@@ -80,7 +80,7 @@ if code == 0 and status:
     if todo_active:
         dirty_lines = [
             line for line in dirty_lines
-            if line[3:].strip() != "docs/kr/todo.md"
+            if line[3:].strip().strip('"') != "docs/kr/todo.md"
         ]
     if dirty_lines:
         print(json.dumps({
