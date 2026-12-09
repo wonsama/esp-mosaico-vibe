@@ -2,7 +2,7 @@
 
 [한국어 문서 인덱스](../README.md) | [전체 문서 인덱스](../../README.md) | [스킬 원본 인덱스](../../../.agents/skills/README.md)
 
-이 워크스페이스에서는 AI 에이전트가 작업 목적에 맞는 규칙과 절차를 정확히 따를 수 있도록 **8개의 워크스페이스 공용 스킬**(`.agents/skills/`)을 제공하고 있습니다.  
+이 워크스페이스에서는 AI 에이전트가 작업 목적에 맞는 규칙과 절차를 정확히 따를 수 있도록 **9개의 워크스페이스 공용 스킬**(`.agents/skills/`)을 제공하고 있습니다.  
 각 스킬은 독립적으로 동작하며, 하나의 작업에서 여러 스킬을 조합해 사용할 수 있습니다.
 
 ---
@@ -19,6 +19,7 @@
 | **전력 최적화** | [`mosaico-power`](../../../.agents/skills/mosaico-power/SKILL.md) | 전력 모드(DFS, Sleep) 및 전류 최적화 | 소비전력 절감, DFS, Light/Deep Sleep, OLED 대기, 터치 웨이크업 설정 시 |
 | **단말 운영** | [`mosaico-device-operations`](../../../.agents/skills/mosaico-device-operations/SKILL.md) | 실물 단말 진단, 설치/업데이트, 복구 | 연결된 보드 상태/로그/스크린샷 확인, 앱 설치(`system-update`/`app-update`), `recover` 복구 시 |
 | **작업 자동화** | [`todo`](../../../.agents/skills/todo/SKILL.md) | `docs/kr/todo.md` 검토 → 승인 후 실행 → 초기화·자동 푸시 | `docs/kr/todo.md`에 작성된 작업 지시 내역을 검토·보완한 뒤 수행하고 완료 시 `todo.md` 초기화 및 `main` 커밋·푸시할 때 |
+| **Git 배포** | [`push`](../../../.agents/skills/push/SKILL.md) | 미커밋 변경 검토 → 커밋 메시지 자동 생성 → `origin` 푸시 | 작업 중 쌓인 미커밋 파일에 대해 요약 커밋 메시지를 생성하고 `origin`으로 커밋·푸시할 때 (`/push`) |
 
 > **참고 (서브모듈 내 배포 스킬):** 워크스페이스 루트 `.agents/skills/` 외에 `esp-mosaico-utils` 서브모듈 안에 Mosaico Ideas 플랫폼 업로드용 [`mosaico-ideas-upload`](../../../submodule/esp-mosaico-utils/mosaico-tools/skills/mosaico-ideas-upload/SKILL.md) 스킬도 포함되어 있습니다. (아래 [4절](#4-참고-서브모듈-내-추가-스킬) 참고)
 
@@ -169,6 +170,17 @@
   2. **사전 검토 및 피드백 게이트**: 바로 작업에 착수하지 않고 요청 요약, 개선·추가 제안, 리스크, 실행·검증 계획을 정리해 사용자 피드백 및 승인을 먼저 받습니다.
   3. **실행 및 검증**: 피드백을 반영해 작업을 수행하고 빌드·테스트·실기 확인 등으로 결과를 검증합니다. (실패·중단 시 `todo.md`를 초기화하거나 커밋하지 않습니다.)
   4. **초기화 및 자동 커밋·푸시**: 작업이 정상 완료되면 `docs/kr/todo.md`를 빈 템플릿 상태로 초기화하고, 수행 내역을 요약한 커밋 메시지로 `main` 브랜치에 자동 커밋 및 `origin/main` 푸시합니다.
+
+---
+
+### 3.9 `push` — 미커밋 변경사항 자동 커밋 메시지 생성 및 푸시
+- **경로**: [`.agents/skills/push/SKILL.md`](../../../.agents/skills/push/SKILL.md)
+- **언제 사용하나요?**
+  - 루트 워크스페이스에 커밋되지 않은 변경 파일(또는 미푸시 로컬 커밋)이 쌓였을 때 `/push`로 한 번에 정리해 커밋·푸시할 때
+- **핵심 절차**:
+  1. **상태 점검**: 현재 브랜치, `git status --short`, `git diff`, 미푸시 커밋 수를 확인합니다. (변경과 미푸시 커밋이 모두 없으면 즉시 안내 후 종료)
+  2. **안전성 확인**: 시크릿(`.env`/인증 키), 빌드 산출물, `/projects/` 독립 저장소 등 제외 대상이 포함되지 않았는지 검증합니다.
+  3. **커밋 및 푸시**: 변경 내용을 요약한 Conventional Commit 메시지를 생성해 커밋한 뒤 `git push origin <branch>`로 푸시하고 커밋 해시·결과를 보고합니다.
 
 ---
 

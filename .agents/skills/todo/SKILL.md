@@ -41,14 +41,6 @@ If missing or empty:
 
 ## Step 2: Analyze & review before executing (Mandatory Gate)
 
-Once Step 1 confirms `docs/kr/todo.md` has actionable content, mark the workflow
-as active by creating the gitignored marker file
-`.mosaico-state/todo-active` (`mkdir -p .mosaico-state && touch .mosaico-state/todo-active`).
-While `.mosaico-state/todo-active` exists and `docs/kr/todo.md` is non-empty,
-the workspace `Stop` hook (`.agents/hooks/check-uncommitted.sh`) skips
-intermediate commit/push enforcement so review and multi-turn execution are not
-interrupted before Step 4.
-
 **Do NOT start implementation immediately.** Unless the user explicitly
 instructs in the current turn to bypass review and run immediately, always
 complete this review gate first:
@@ -81,9 +73,7 @@ After receiving the user's feedback and approval:
 If the task fails, encounters an unresolved blocker, or is only partially
 completed:
 - **Do NOT reset `docs/kr/todo.md`.** Preserve the task instructions so work can
-  resume safely. (Keep `.mosaico-state/todo-active` while work is paused; remove
-  it with `rm -f .mosaico-state/todo-active` only if the user explicitly cancels
-  the todo run.)
+  resume safely.
 - **Do NOT commit or push** broken or half-finished changes.
 - Report the exact failure/blocker and ask the user how to proceed.
 
@@ -100,10 +90,7 @@ Only after the requested work has completed and passed verification:
    ```
    *(Keep the file present rather than deleting it so existing documentation
    links to `docs/kr/todo.md` remain valid.)*
-2. **Clear active marker**:
-   - Remove `.mosaico-state/todo-active` (`rm -f .mosaico-state/todo-active`) so
-     normal `Stop` hook protection resumes.
-3. **Verify branch and working tree**:
+2. **Verify branch and working tree**:
    - Confirm the current branch is `main` (`git branch --show-current`). If not
      on `main`, stop and ask the user before switching branches or pushing.
    - Inspect `git status --short` and `git diff --stat`.
@@ -112,14 +99,14 @@ Only after the requested work has completed and passed verification:
      `projects/` remain independent; mention any separate `projects/` commits if
      applicable, while committing root-repository changes including the reset
      `docs/kr/todo.md` on `main`).
-4. **Commit and push automatically**:
+3. **Commit and push automatically**:
    - Stage the completed root-repository changes and the initialized
      `docs/kr/todo.md`.
    - Write a clear Conventional Commit message (`feat:`, `fix:`, `docs:`,
      `refactor:`, `chore:`, etc.) whose subject and optional concise body
      summarize the completed work from `todo.md`.
    - Commit to `main` and push to `origin/main` (`git push origin main`).
-5. **Final report**:
+4. **Final report**:
    - Summarize the completed work and verification results.
    - Confirm `docs/kr/todo.md` has been reset.
    - Report the commit hash and push status (`main -> origin/main`).

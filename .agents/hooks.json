@@ -7,14 +7,5 @@
         "timeout": 45
       }
     ]
-  },
-  "auto-commit-push-guard": {
-    "Stop": [
-      {
-        "type": "command",
-        "command": "./hooks/check-uncommitted.sh",
-        "timeout": 15
-      }
-    ]
   }
 }

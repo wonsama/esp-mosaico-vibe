@@ -159,7 +159,7 @@ For fast builds and device delivery in this workspace, consult
   `mosaico.py iris logs --project projects/<app> --snapshot --disable-auto-color`
   (not `--tail`/`--duration`) to catch silent DMA/render errors that screenshots hide.
 
-## Git automation & auto-commit workflow
+## Git automation & push workflow
 
 This workspace is managed on a single `main` branch tracking the user's fork
 (`origin` = `wonsama/esp-mosaico-vibe`, `upstream` = `esp-mosaico/esp-mosaico-vibe`):
@@ -168,16 +168,12 @@ This workspace is managed on a single `main` branch tracking the user's fork
   `.agents/hooks/sync-upstream.sh` on `SessionStart` to `git fetch upstream` and
   `git rebase upstream/main` (when on clean `main`), then update submodules and sync
   `origin/main`. If a conflict or dirty-tree skip is reported, notify the user clearly.
-- **Auto-commit & push on task completion**: Whenever a requested task creates, edits,
-  or deletes tracked/workspace files in the root repository (excluding `projects/`,
-  which holds independent Git repositories via `.git/info/exclude`), before giving the
-  final reply (unless the user explicitly asks not to commit/push):
+- **On-demand commit & push (`push` skill)**: Do not force-commit on every turn via a
+  `Stop` hook. When the user invokes the [`push`](.agents/skills/push/SKILL.md) skill
+  (or explicitly asks to commit/push, or at the completion of a `todo` workflow):
   1. Inspect `git status --short` and `git diff --stat` to verify no secrets, build
      artifacts, or nested `projects/` entries are staged.
   2. Generate a concise, descriptive Conventional Commit message (`docs:`, `feat:`,
-     `fix:`, `chore:`, etc.) summarizing the completed work and commit to `main`.
+     `fix:`, `chore:`, etc.) summarizing the uncommitted changes and commit to `main`.
   3. Push to `origin/main` (`git push origin main`, or `--force-with-lease` immediately
      after a rebase) and report the commit hash and push status in the final reply.
-  4. Read-only questions or tasks with no root-repository file changes require no commit.
-  5. `.agents/hooks/check-uncommitted.sh` (`Stop` hook) acts as a safety net if
-     uncommitted changes or unpushed commits remain on `main`.
