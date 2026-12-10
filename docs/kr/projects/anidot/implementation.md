@@ -110,6 +110,17 @@
 - **스레드 안전 NVS 슬롯 삭제·압축 (`app_storage.h`, `app_storage.c`, `main.c`)**: `app_storage_init()` 뮤텍스 보호 + `app_storage_delete_slot()`(뒤 슬롯 압축 이동 + 마지막 키 `nvs_erase_key` + `hdr3` 갱신). PSRAM 렌더 태스크 Flash I/O 금지를 지키기 위해 내부 RAM 전용 `slot_persist_task` 큐를 `SET_ACTIVE` / `DELETE` 공용 커맨드로 확장.
 - **실기 검증**: `gsp-sim` 헤드리스 통과(`last_error=0`) + `system-update` 완료(Operation `4f09d6d1-f055-4345-a79e-11881d0419fa`, Boot ID `15677400301633761126`, `free_internal: 167,615 B`, `crash_count: 0`). 실기 로그에서 `270°` 회전 상태 롱 터치 삭제 동작 확인(`Deleted slot 1 from NVS (remaining=2, active=1)`).
 
+### 3.7 SPI NAND 20슬롯 전환 및 256 KB · 96프레임 확장 (v1.6)
+- **SPI NAND 20슬롯 영속 저장 (`app_storage.c`, `app_storage.h`, `CMakeLists.txt`)**:
+  - 기존 NVS(`64 KB`, 3슬롯) 대신 온보드 **SPI NAND (`bsp_nand_flash_init` + Dhara FTL)** 기반으로 전환(`partitions.csv` 무변경).
+  - 단일 `2048 B` CRC32 카탈로그 페이지(`AND4`, `catalog_page=4096`) + 물리 슬롯별 전용 논리 페이지 창(`20슬롯 × 256 KB`) 구조로, 삭제 시 타 슬롯 복사 없이 `spi_nand_flash_trim` + 1페이지 카탈로그 갱신으로 즉시 회수.
+  - 최초 부팅 시 기존 NVS(`hdr3`)에 저장된 씬을 자동으로 SPI NAND로 1회 마이그레이션하며, 모든 I/O 직후 `bsp_nand_flash_enter_power_save()`(CS# High 스탠바이) 복귀.
+- **256 KB · 96프레임 확장 & `cJSON` PSRAM 훅 (`main.c`, `anidot_engine.h/.c`, `app_hello.h`, `app_ble_anidot.c`)**:
+  - 파일당 최대 용량 `32 KB → 256 KB (262,144 B)`, 오브젝트당 최대 프레임 `16 → 96`, 단말 저장 슬롯 `3 → 20`으로 상향.
+  - `app_main()` 시작 시 `cJSON_InitHooks`를 PSRAM 할당자(`MALLOC_CAP_SPIRAM`)에 연결해 대형 256 KB / 96프레임 JSON 파싱 시 내부 RAM(`156 KB`) 고갈(OOM)을 원천 차단.
+- **안드로이드 · 검증기 · 프리뷰 동기화 (`AnidotEngine.kt`, `AnidotBleManager.kt`, `GeminiAnidotClient.kt`, `validate_anidot.py`, `anidot-preview.html`, `anidot.schema.json`, `anidot-spec.md`)**: 모든 클라이언트·검증기 상한을 `256 KB` / `96프레임`으로 통일.
+- **실기 검증**: `gsp-sim` 통과(`last_error=0`) + Android APK 빌드(`10s`, 경고 0건) 및 `SM_F971N` 설치(`PID 15425`) + ESP-Mosaico `system-update` 완료(Operation `08ba2692-d80c-4c31-88fd-2f8c412e2bcf`, Boot ID `4236465043571727249`, `free_internal: 156,431 B`, `free_spiram: 27,405,604 B`, `crash_count: 0`, 기존 NVS 3슬롯 SPI NAND 자동 마이그레이션 및 복원 완료).
+
 ---
 
 ## 4. 남은 실사용 확인 항목 (Interactive Gaps)

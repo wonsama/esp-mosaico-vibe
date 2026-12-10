@@ -17,10 +17,10 @@
 | `canvas.fps` | `1 ~ 60` (숫자) | 권장: `8 ~ 14` |
 | `palette` 키 수 | 최대 `16`개 | 키는 반드시 `"."`과 공백이 아닌 **1글자** (`"1"~"9"`, `"A"~"G"`), 값은 `#RRGGBB` |
 | `objects` 개수 | `1 ~ 16`개 | 각 `id`는 고유 문자열 |
-| `objects[].frames` 개수 | `1 ~ 16`개 | 모든 프레임 행 수 == `size[1]`, 모든 행 문자열 길이 == `size[0]` |
+| `objects[].frames` 개수 | `1 ~ 96`개 | 모든 프레임 행 수 == `size[1]`, 모든 행 문자열 길이 == `size[0]` |
 | `actors` 개수 | `0 ~ 32`개 | 모든 `object_id`는 `objects[]`에 실존해야 함 |
 | `actors[].behaviors` 개수 | 최대 `6`개 | 1차 지원 4종만 사용 |
-| Minified JSON 바이트 크기 | 최대 **`32,768` B (`32 KB`)** | 공백 제거(`JSON.stringify`) 기준 |
+| Minified JSON 바이트 크기 | 최대 **`262,144` B (`256 KB`)** | 공백 제거(`JSON.stringify`) 기준 (단말 SPI NAND 최대 `20`슬롯 저장) |
 
 ---
 

@@ -21,10 +21,10 @@ MCU_LIMITS = {
     "MAX_GRID_H": 48,
     "MAX_PALETTE": 16,
     "MAX_OBJECTS": 16,
-    "MAX_FRAMES_PER_OBJECT": 16,
+    "MAX_FRAMES_PER_OBJECT": 96,
     "MAX_ACTORS": 32,
     "MAX_BEHAVIORS_PER_ACTOR": 6,
-    "MAX_JSON_BYTES": 32 * 1024,
+    "MAX_JSON_BYTES": 256 * 1024,
 }
 
 SUPPORTED_THEMES = {"color_matrix", "lcd_classic", "lcd_ice", "oled_neon"}
